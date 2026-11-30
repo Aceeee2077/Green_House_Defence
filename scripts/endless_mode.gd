@@ -63,4 +63,6 @@ static func pick(rng: RandomNumberGenerator, wave: int) -> String:
 		pool.append_array(["nest", "veil", "moth"])
 	if wave >= 16:
 		pool.append("maul")
+	if wave >= 14:
+		pool.append_array(["wisp", "bastion"])
 	return pool[rng.randi_range(0, pool.size() - 1)]

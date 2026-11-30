@@ -59,6 +59,16 @@ func special(b, e: Dictionary, dt: float) -> void:
 					healed = true
 			if healed:
 				b.fx(Combat.enemy_pos(b, e), "heal", 68.0)
+	if e.d.mode == "blink":
+		e.special -= dt
+		if e.special <= 0.0:
+			e.special += 7.0
+			if e.x > 360.0:
+				var origin: Vector2 = Combat.enemy_pos(b, e)
+				e.x = maxf(210.0, e.x - 150.0)
+				e.revealed = true
+				b.fx(origin, "violet", 42.0)
+				b.fx(Combat.enemy_pos(b, e), "violet", 50.0)
 	if e.d.mode == "boss":
 		e.rezeal -= dt
 		if e.rezeal <= 0.0 and e.x < 1350:

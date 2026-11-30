@@ -10,6 +10,8 @@ static func enemy_hit(b, e: Dictionary, damage: float, status: String = "", dire
 		return
 	if direct and e.d.mode == "armor":
 		damage = maxf(damage * 0.65, damage - 12.0)
+	if direct and e.d.mode == "fortify" and e.hp > e.d.hp * 0.5:
+		damage *= 0.6
 	if e.shield > 0:
 		var absorbed := minf(e.shield, damage)
 		e.shield -= absorbed
