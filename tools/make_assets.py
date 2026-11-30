@@ -147,6 +147,7 @@ def terrain_art():
         "court": ("#338273","#416451","#c5e398","#244e43"),
         "wood": ("#666a9a","#3d495f","#b7aff1","#363853"),
         "yard": ("#907756","#65544e","#edd1a0","#52434c"),
+        "rime": ("#3f6274","#4a5a78","#cfe9ee","#2b4352"),
     }
     for index, (key, colors) in enumerate(palettes.items()):
         soil,tile,trim,foliage = colors

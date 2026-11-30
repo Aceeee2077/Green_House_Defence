@@ -12,6 +12,7 @@
 | 三套战场地面 | `assets/terrain/tiles/`，为本作生成的瓦片图集，制作源在 `tools/make_terrain.py` |
 | 战场环境与机关 | `assets/terrain/props/`，为本作绘制的门窗、花盆、蘑菇、铜管、树根、轨道障碍和脉冲机关 SVG |
 | 主菜单、地图概览与战场远景 | `assets/title.png`、`assets/terrain/court.png`、`assets/terrain/wood.png`、`assets/terrain/yard.png`，由 OpenAI 内置 ImageGen 使用此项目的文本提示创建，经挑选后入库。没有提供外部参考图。战场只使用这些场景图的远景部分 |
+| 霜镜长廊远景 | `assets/terrain/rime.png`，由 `tools/make_terrain.py` 的 `panorama()` 以程序化几何与渐变绘制，不使用任何外部图像 |
 | 两首配乐及 11 个音效 | `assets/audio/`，本作的旋律和音色由 `tools/make_assets.py` 合成 |
 | 游戏引擎 | Godot 4.5.2 与其内置依赖。官方 [MIT 许可](https://github.com/godotengine/godot/blob/4.5.2-stable/LICENSE.txt) 和 [第三方版权声明](https://github.com/godotengine/godot/blob/4.5.2-stable/COPYRIGHT.txt) 随 ZIP 附在 `licenses/` |
 | 中文 UI 字体 | 运行时按系统匹配可用字体，例如 Windows 的 Microsoft YaHei。发行包未打包字体文件 |
