@@ -221,26 +221,26 @@ func title_page() -> void:
 
 func map_page() -> void:
 	var world: Dictionary = g.data.worlds[g.world]
-	header("战役地图", "温室远征", "穿越三片区域，修复被铜铁军团夺走的温室。")
+	header("战役地图", "温室远征", "穿越四片区域，修复被铜铁军团夺走的温室。")
 	for i in range(g.data.worlds.size()):
 		var region: Dictionary = g.data.worlds[i]
-		var rect := Rect2(86 + i * 481,246,464,207)
+		var rect := Rect2(86 + i * 356,236,340,192)
 		var tint := Color(region.color)
 		var hover := hit(rect, g.switch_world.bind(i))
 		box(rect, PANEL_HI if hover or i == g.world else PANEL, tint if i == g.world else EDGE, 16, 2)
-		var view_rect := Rect2(rect.position + Vector2(11,11),Vector2(rect.size.x - 22,113))
+		var view_rect := Rect2(rect.position + Vector2(11,11),Vector2(318,96))
 		var scene: Texture2D = art[region.id + "_scene"]
 		var source := Rect2(0, 12, scene.get_width(), scene.get_width() * view_rect.size.y / view_rect.size.x)
 		draw_texture_rect_region(scene,view_rect,source,Color("#a8bcb1"))
 		draw_rect(view_rect,Color(0.10,0.19,0.16,0.20))
-		label("区域 %02d" % (i + 1), rect.position.x+24, rect.position.y+42, 19, GOLD, true)
-		label(region.name, rect.position.x+21, rect.position.y+164, 34, WHITE, true)
-		label("已开放" if g.save.frontier >= i*5 else "待解锁",rect.end.x-97,rect.end.y-25,16,tint)
-	label(world.notes, 88, 505, 22, Color(world.color))
+		label("区域 %02d" % (i + 1), rect.position.x+20, rect.position.y+40, 17, GOLD, true)
+		label(region.name, rect.position.x+18, rect.position.y+148, 28, WHITE, true)
+		label("已开放" if g.save.frontier >= i*5 else "待解锁",rect.end.x-82,rect.end.y-24,15,tint)
+	label(world.notes, 88, 462, 21, Color(world.color))
 	for i in range(5):
 		var index: int = g.world * 5 + i
 		var stage: Dictionary = g.data.levels[index]
-		var rect := Rect2(86 + i * 288,537,273,190)
+		var rect := Rect2(86 + i * 288,500,273,190)
 		var enabled: bool = index <= g.save.frontier
 		var hover := hit(rect, g.prepare.bind(index), enabled)
 		box(rect, PANEL_HI.lightened(0.12) if hover else PANEL if enabled else INK, Color(world.color) if hover else EDGE, 13)
@@ -248,12 +248,12 @@ func map_page() -> void:
 		label(stage.name,rect.position.x+18,rect.position.y+91,29,WHITE if enabled else MUTED,true)
 		var medals: int = g.save.medals.get(index,0)
 		label(("印记  %d / 3" % medals) if medals else "进入备战" if enabled else "上一关通关后开放",rect.position.x+20,rect.end.y-30,17,MINT if enabled else MUTED)
-	button(Rect2(86,780,170,52),"融合工坊",g.open_reference.bind("fusion"))
-	button(Rect2(271,780,170,52),"战地档案",g.open_reference.bind("book"))
-	button(Rect2(456,780,170,52),"无尽试炼",g.start_endless)
-	button(Rect2(641,780,170,52),"成就",g.open_reference.bind("achievements"))
-	button(Rect2(826,780,170,52),"每日挑战",g.start_daily)
-	label("已完成 %d / 15 关" % g.save.medals.size(),1294,814,20,MUTED)
+	button(Rect2(86,730,170,50),"融合工坊",g.open_reference.bind("fusion"))
+	button(Rect2(271,730,170,50),"战地档案",g.open_reference.bind("book"))
+	button(Rect2(456,730,170,50),"无尽试炼",g.start_endless)
+	button(Rect2(641,730,170,50),"成就",g.open_reference.bind("achievements"))
+	button(Rect2(826,730,170,50),"每日挑战",g.start_daily)
+	label("已完成 %d / %d 关" % [g.save.medals.size(),g.data.levels.size()],1294,762,20,MUTED)
 
 func seed_card(id: String, rect: Rect2, action: Callable, chosen: bool = false, enabled: bool = true, compact: bool = false) -> bool:
 	var d: Dictionary = g.data.plants[id]
@@ -430,7 +430,7 @@ func overlay() -> void:
 					if not g.new_achievements.is_empty():
 						lesson += "   ·   新成就 %d" % g.new_achievements.size()
 					label(lesson if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
-					button(Rect2(535,472,530,60),"下一关" if g.level<14 else "返回战役地图",g.next_level,true)
+					button(Rect2(535,472,530,60),"下一关" if g.level+1<g.data.levels.size() else "返回战役地图",g.next_level,true)
 				else:
 					if not g.new_achievements.is_empty():
 						label("新成就 %d 个   ·   已记录" % g.new_achievements.size(),535,428,20,MINT)

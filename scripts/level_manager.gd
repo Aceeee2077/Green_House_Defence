@@ -30,4 +30,4 @@ func _init() -> void:
 				"prep": 12.0 if waves.is_empty() else 7.0, "flag": waves.size() == groups.size() - 1})
 		levels.append({"id": index, "world": int(index / 5.0), "name": record[0], "brief": record[1],
 			"sun": record[3], "blocked": record[4], "waves": waves,
-			"fog": index >= 5 and index < 10, "rail": index >= 10})
+			"fog": (index >= 5 and index < 10) or index == 18, "rail": index >= 10})

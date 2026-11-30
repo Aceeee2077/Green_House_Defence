@@ -29,7 +29,7 @@ func _init(save_path: String = FILE, previous_path: String = "") -> void:
 			old_file = userdata.path_join(PREVIOUS_TITLE).path_join("campaign.cfg")
 		if not old_file.is_empty():
 			migrate = config.load(old_file) == OK or config.load(old_file + ".bak") == OK
-	frontier = clampi(int(config.get_value("campaign", "frontier", 0)), 0, 14)
+	frontier = clampi(int(config.get_value("campaign", "frontier", 0)), 0, 19)
 	medals = config.get_value("campaign", "medals", {})
 	recipes = config.get_value("campaign", "recipes", [])
 	endless_best = clampi(int(config.get_value("campaign", "endless_best", 0)), 0, 40)
@@ -49,7 +49,7 @@ func _init(save_path: String = FILE, previous_path: String = "") -> void:
 
 func record_win(index: int, stars: int) -> bool:
 	medals[index] = maxi(medals.get(index, 0), stars)
-	frontier = maxi(frontier, mini(14, index + 1))
+	frontier = maxi(frontier, mini(19, index + 1))
 	return persist() == OK
 
 func record_endless(wave: int) -> bool:
