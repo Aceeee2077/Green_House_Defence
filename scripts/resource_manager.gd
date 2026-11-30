@@ -23,6 +23,7 @@ func collect(b, point: Vector2) -> bool:
 				b.notice("脉能已满")
 				return true
 			energy += item.value
+			b.energy_collected += int(item.value)
 		else:
 			sun += item.value
 			b.sun_collected += int(item.value)

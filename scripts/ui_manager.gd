@@ -337,6 +337,7 @@ func fusion_page() -> void:
 func achievements_page() -> void:
 	header("温室档案","成就","记录防守、融合与无尽试炼中的里程碑。","返回地图" if g.reference_return=="map" else "返回首页")
 	var items: Array = Achievements.LIST
+	label("累计 · 击退 %d · 种植 %d · 光露 %d" % [g.save.stats.kills,g.save.stats.plants,g.save.stats.sun],545,196,16,MUTED)
 	label("已解锁 %d / %d" % [g.save.achievements.size(),items.size()],1237,196,17,GOLD,true)
 	for i in range(items.size()):
 		var item: Dictionary = items[i]
@@ -388,6 +389,7 @@ func overlay() -> void:
 				label("试炼完成" if won else "试炼结束",535,248,42,WHITE,true)
 				label("坚持 %d 波   ·   最佳 %d 波" % [g.endless_wave,g.save.endless_best],535,331,27,GOLD,true)
 				label("无尽试炼   ·   击退 %d 个敌人" % g.battle.kills,535,379,20,MUTED)
+				label("本局统计   种植 %d   ·   光露 %d   ·   脉能 %d" % [g.battle.plants_planted,g.battle.sun_collected,g.battle.energy_collected],535,405,17,MUTED)
 				var note := "最佳记录已保存" if g.save_ok else "进度写入失败，请检查存档目录"
 				if not g.new_achievements.is_empty():
 					note += "   ·   新成就 %d" % g.new_achievements.size()
@@ -398,6 +400,7 @@ func overlay() -> void:
 				label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
 				label("温室印记   %d / 3" % g.stars if won else "调整阵容，再试一次",535,331,27,GOLD,true)
 				label("%s   ·   击退 %d 个敌人" % [g.battle.level.name,g.battle.kills],535,379,20,MUTED)
+				label("本局统计   种植 %d   ·   光露 %d   ·   脉能 %d" % [g.battle.plants_planted,g.battle.sun_collected,g.battle.energy_collected],535,405,17,MUTED)
 				if won:
 					var lesson := "战役完成"
 					if g.level+1 < g.data.levels.size():
