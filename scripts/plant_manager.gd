@@ -1,0 +1,145 @@
+extends RefCounted
+
+const Combat = preload("res://scripts/combat_system.gd")
+const Status = preload("res://scripts/status_effect_system.gd")
+var cooldowns: Dictionary = {}
+
+func plantable(b, id: String, tile: Vector2i) -> bool:
+	return b.deck.has(id) and b.grid.plantable(tile) and cooldowns.get(id, 0.0) <= 0.0 and b.resources.sun >= b.data.plants[id].cost
+
+func add(b, id: String, tile: Vector2i) -> bool:
+	if not plantable(b, id, tile):
+		b.notice("地块不可种植" if not b.grid.plantable(tile) else "光露不足" if b.resources.sun < b.data.plants[id].cost else "卡片恢复中")
+		return false
+	var d: Dictionary = b.data.plants[id]
+	var timers: Array = []
+	for a in d.actions:
+		timers.append(1.0 if a.type == "produce" else float(d.interval) if a.type == "bomb" else 0.12)
+	b.grid.plots[tile] = {"tile": tile, "d": d, "hp": d.hp, "timers": timers,
+		"age": 0.0, "pulse": 0.3, "hit": 0.0, "armor": 0.0}
+	cooldowns[id] = d.cooldown
+	b.resources.sun -= int(d.cost)
+	b.fx(b.grid.center(tile) + Vector2(0, 27), "mint", 45)
+	b.sound("plant")
+	return true
+
+func shovel(b, tile: Vector2i) -> bool:
+	if not b.grid.plots.has(tile):
+		return false
+	b.grid.plots.erase(tile)
+	b.fx(b.grid.center(tile), "scrap", 48)
+	b.sound("plant")
+	return true
+
+func targets(b, row: int, x: float, span: float, visible_only: bool) -> Array:
+	var result: Array = []
+	for e in b.enemies.actors:
+		if e.hp > 0 and e.row == row and e.x >= x - 36 and e.x <= x + span and (e.revealed or not visible_only):
+			result.append(e)
+	result.sort_custom(func(a, z): return a.x < z.x)
+	return result
+
+func step(b, dt: float) -> void:
+	for id in cooldowns:
+		cooldowns[id] = maxf(0, cooldowns[id] - dt)
+	for p in b.grid.plots.values():
+		p.age += dt
+		p.pulse = maxf(0, p.pulse - dt)
+		p.hit = maxf(0, p.hit - dt)
+		p.armor = maxf(0, p.armor - dt)
+		for n in range(p.d.actions.size()):
+			p.timers[n] -= dt
+			if p.timers[n] <= 0:
+				var action: Dictionary = p.d.actions[n]
+				if act(b, p, action):
+					p.timers[n] = float(action.get("interval", p.d.interval))
+					p.pulse = 0.23
+				else:
+					p.timers[n] = 0.13
+
+func act(b, p: Dictionary, a: Dictionary) -> bool:
+	var point: Vector2 = b.grid.center(p.tile)
+	var damage: float = p.d.damage
+	var effect: String = a.get("status", "")
+	match a.type:
+		"shot":
+			if targets(b, p.tile.y, point.x, 1600, not a.has("splash")).is_empty():
+				return false
+			b.projectiles.fire(b, point, p.tile.y, damage, a, int(a.get("burst", 1)))
+		"produce":
+			b.resources.drop(point + Vector2(32, -18), int(a.value))
+			b.fx(point, "gold", 42)
+		"bomb":
+			explode(b, p, point, a.range, damage)
+		"melee":
+			var nearby := targets(b, p.tile.y, point.x, a.range, false)
+			if nearby.is_empty():
+				return false
+			Combat.enemy_hit(b, nearby[0], damage, effect)
+			b.fx(Combat.enemy_pos(b, nearby[0]), "violet" if effect == "push" else "mint", 40)
+			b.sound("hit")
+		"aura":
+			return Combat.area(b, point, a.range, damage, effect, "fire" if effect == "burn" else "violet", a.get("extra", ""))
+		"heal":
+			return Combat.repair(b, p, a.range, a.value, a.get("self", false))
+		_: return false
+	return true
+
+func explode(b, p: Dictionary, point: Vector2, radius: float, damage: float) -> void:
+	Combat.area(b, point, radius, damage)
+	b.grid.plots.erase(p.tile)
+	b.fx(point, "fire", radius)
+	b.sound("blast")
+
+func boost(b, tile: Vector2i) -> bool:
+	if b.resources.energy <= 0 or not b.grid.plots.has(tile):
+		b.notice("需要脉能和一株场上植物")
+		return false
+	var p: Dictionary = b.grid.plots[tile]
+	var point: Vector2 = b.grid.center(tile)
+	var row := tile.y
+	var id: String = p.d.id
+	b.resources.energy -= 1
+	p.pulse = 0.45
+	b.fx(point, "heal", 78)
+	b.sound("boost")
+	match id:
+		"glow":
+			b.resources.drop(point + Vector2(32, -20), 125)
+		"bark", "bloom", "forge":
+			p.hp = p.d.hp
+			p.armor = 9.0
+			if id == "bloom":
+				Combat.repair(b, p, 229, 155, true)
+			if id == "forge":
+				Combat.area(b, point, 220, 155, "burn", "fire")
+		"blast":
+			explode(b, p, point, 292, 420)
+		"bud", "fang":
+			Combat.area(b, point, 188, 160 if id == "fang" else 75, "push", "violet", "root")
+		"frost", "cryo", "ember", "bind", "nova":
+			var status: String = {"frost":"freeze", "cryo":"freeze", "ember":"burn", "bind":"root", "nova":""}[id]
+			var effect: String = {"frost":"ice", "cryo":"ice", "ember":"fire", "bind":"mint", "nova":"gold"}[id]
+			for e in b.enemies.actors:
+				if e.hp <= 0 or (id != "nova" and absi(e.row - row) > (1 if id == "bind" else 0)):
+					continue
+				Combat.enemy_hit(b, e, 270 if id == "nova" else 55, status, false)
+				Status.apply(e, status, 1.45)
+				b.fx(Combat.enemy_pos(b, e), effect, 65)
+			if id == "cryo":
+				b.projectiles.fire(b, point, row, 68, {"pierce": 14, "color":"ice", "status":"slow"}, 2)
+		"mist", "snare":
+			Combat.area(b, point, 318, 105, "poison", "violet", "root" if id == "snare" else "slow")
+		"heal":
+			Combat.repair(b, p, 246, 210, true)
+		"spike":
+			b.projectiles.fire(b, point, row, 160, {"pierce": 30, "color":"violet"}, 2)
+		"twin", "rapid", "meteor":
+			for line in range(maxi(0, row - 1), mini(5, row + 2)):
+				var spec := {"color": "fire", "splash": 128} if id == "meteor" else {"color":"mint", "pierce":2}
+				b.projectiles.fire(b, b.grid.center(Vector2i(tile.x, line)), line, 46, spec, 6)
+		_:
+			b.projectiles.fire(b, point, row, 55, {"color":"gold", "pierce":2}, 9)
+			if id == "sol":
+				b.resources.drop(point + Vector2(30, -21), 75)
+	return true

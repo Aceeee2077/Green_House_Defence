@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 86" width="128" height="86">
+<defs><radialGradient id="lantern"><stop stop-color="#fff3b7"/><stop offset="1" stop-color="#d69652"/></radialGradient></defs>
+<ellipse cx="64" cy="63" rx="54" ry="11" fill="#383a39" opacity=".45"/>
+<g stroke="#414b50" stroke-width="3.5" stroke-linejoin="round">
+<path d="m12 56 16-19 29-7 32 1 26 22-14 14H30Z" fill="#777d75"/>
+<path d="m25 53 15-12 22-5 23 1 18 15-20 9-31 2Z" fill="#a89d86"/>
+<path d="m47 49 17-13 16 13-16 11Z" fill="url(#lantern)"/>
+<path d="m57 48 7-6 7 6-7 6Z" fill="#fff0ba" stroke-width="1.4"/>
+</g><g fill="#e8c591"><circle cx="39" cy="51" r="2.3"/><circle cx="86" cy="50" r="2.3"/><circle cx="57" cy="62" r="2"/><circle cx="74" cy="61" r="2"/></g>
+</svg>

@@ -1,0 +1,46 @@
+extends RefCounted
+
+const PICKUP_RADIUS := 31.0
+
+var sun := 0
+var energy := 0
+var drops: Array = []
+var sky := 3.0
+
+func _init(starting_sun: int) -> void:
+	sun = starting_sun
+
+func drop(point: Vector2, value: int, kind: String = "sun") -> void:
+	drops.append({"p": point, "t": 0.0, "value": value, "kind": kind})
+
+func collect(b, point: Vector2) -> bool:
+	for i in range(drops.size() - 1, -1, -1):
+		var item: Dictionary = drops[i]
+		if point.distance_to(position(item)) > PICKUP_RADIUS:
+			continue
+		if item.kind == "energy":
+			if energy >= 5:
+				b.notice("脉能已满")
+				return true
+			energy += item.value
+		else:
+			sun += item.value
+		b.fx(position(item), "heal" if item.kind == "energy" else "gold", 30.0)
+		b.sound("collect")
+		drops.remove_at(i)
+		return true
+	return false
+
+func step(b, dt: float) -> void:
+	sky -= dt
+	if sky <= 0.0:
+		sky += 8.8 if b.level.fog else 6.2
+		var tile := Vector2i(b.rng.randi_range(0, 7), b.rng.randi_range(0, 4))
+		drop(b.grid.center(tile) + Vector2(11, -13), 25)
+	for i in range(drops.size() - 1, -1, -1):
+		drops[i].t += dt
+		if drops[i].t > 17.0:
+			drops.remove_at(i)
+
+static func position(item: Dictionary) -> Vector2:
+	return item.p + Vector2(0, -46 * (1.0 - minf(item.t * 2.0, 1.0)) + sin(item.t * 4.0) * 3.0)

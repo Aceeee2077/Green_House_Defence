@@ -1,0 +1,56 @@
+extends RefCounted
+
+const FILE := "user://campaign.cfg"
+const PREVIOUS_TITLE := "苔光防线"
+var path: String
+var config := ConfigFile.new()
+var frontier := 0
+var medals: Dictionary = {}
+var recipes: Array = []
+var music := 0.64
+var sfx := 0.76
+var fullscreen := false
+var reduced_motion := false
+
+func _init(save_path: String = FILE, previous_path: String = "") -> void:
+	path = save_path
+	var migrate := false
+	if config.load(path) != OK and config.load(path + ".bak") != OK:
+		var old_file := previous_path
+		if old_file.is_empty() and path == FILE:
+			var userdata := ProjectSettings.globalize_path(FILE).get_base_dir().get_base_dir()
+			old_file = userdata.path_join(PREVIOUS_TITLE).path_join("campaign.cfg")
+		if not old_file.is_empty():
+			migrate = config.load(old_file) == OK or config.load(old_file + ".bak") == OK
+	frontier = clampi(int(config.get_value("campaign", "frontier", 0)), 0, 14)
+	medals = config.get_value("campaign", "medals", {})
+	recipes = config.get_value("campaign", "recipes", [])
+	music = clampf(float(config.get_value("sound", "music", 0.64)), 0.0, 1.0)
+	sfx = clampf(float(config.get_value("sound", "sfx", 0.76)), 0.0, 1.0)
+	fullscreen = bool(config.get_value("video", "fullscreen", false))
+	reduced_motion = bool(config.get_value("video", "reduced_motion", false))
+	if migrate:
+		persist()
+
+func record_win(index: int, stars: int) -> bool:
+	medals[index] = maxi(medals.get(index, 0), stars)
+	frontier = maxi(frontier, mini(14, index + 1))
+	return persist() == OK
+
+func persist() -> int:
+	config.set_value("campaign", "frontier", frontier)
+	config.set_value("campaign", "medals", medals)
+	config.set_value("campaign", "recipes", recipes)
+	config.set_value("sound", "music", music)
+	config.set_value("sound", "sfx", sfx)
+	config.set_value("video", "fullscreen", fullscreen)
+	config.set_value("video", "reduced_motion", reduced_motion)
+	var err := config.save(path + ".tmp")
+	if err != OK:
+		return err
+	var target := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(path):
+		err = DirAccess.copy_absolute(target, target + ".bak")
+		if err != OK:
+			return err
+	return DirAccess.rename_absolute(target + ".tmp", target)

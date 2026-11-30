@@ -1,0 +1,230 @@
+extends Node2D
+
+const Catalog = preload("res://scripts/level_manager.gd")
+const Progress = preload("res://scripts/save_manager.gd")
+const Fusion = preload("res://scripts/fusion_system.gd")
+const Battle = preload("res://scripts/battle.gd")
+const Presentation = preload("res://scripts/ui_manager.gd")
+const Sound = preload("res://scripts/audio_manager.gd")
+const Arena = preload("res://arena.tscn")
+
+var data := Catalog.new()
+var save := Progress.new()
+var audio := Sound.new()
+var arena = Arena.instantiate()
+var view: Node2D
+var screen := "title"
+var modal := ""
+var settings_return := ""
+var level := 0
+var world := 0
+var deck: Array = []
+var battle
+var selection := ""
+var pace := 1.0
+var stars := 0
+var save_ok := true
+var encyclopedia_id := "reed"
+var encyclopedia_mode := "plants"
+var reference_return := "title"
+var ui_time := 0.0
+var closing := false
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	get_window().min_size = Vector2i(800, 450)
+	add_child(audio)
+	audio.volume(save.music, save.sfx)
+	audio.play_music("menu")
+	add_child(arena)
+	view = Presentation.new(self)
+	add_child(view)
+	if save.fullscreen and not DisplayServer.get_name() == "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+func _process(delta: float) -> void:
+	ui_time += delta
+	if screen == "battle" and modal.is_empty():
+		battle.advance(delta * pace)
+		arena.sync_fixtures()
+		if battle.result != "":
+			conclude()
+	view.queue_redraw()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		exit_game()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if view.activate(point):
+				get_viewport().set_input_as_handled()
+			elif screen == "battle" and modal.is_empty():
+				if battle.click(arena.tile_at(point), point, selection) == Battle.ClickResult.PLANTED:
+					selection = ""
+				get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			selection = ""
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			back()
+		elif event.keycode == KEY_TAB:
+			view.step_focus(-1 if event.shift_pressed else 1)
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			if view.activate_focus():
+				get_viewport().set_input_as_handled()
+		elif screen == "battle" and modal.is_empty():
+			match event.keycode:
+				KEY_SPACE: change_pace()
+				KEY_F: choose("shovel")
+				KEY_E: choose("boost")
+				_:
+					var index: int = event.keycode - KEY_1
+					if index >= 0 and index < deck.size():
+						choose(deck[index])
+
+func go(page: String) -> void:
+	screen = page
+	modal = ""
+	if page != "battle":
+		arena.hide()
+		audio.play_music("menu")
+		if battle != null:
+			battle = null
+
+func show_map() -> void:
+	world = int(save.frontier / 5.0)
+	go("map")
+
+func open_reference(page: String) -> void:
+	reference_return = screen
+	go(page)
+
+func inspect(id: String) -> void:
+	encyclopedia_id = id
+
+func set_book(kind: String) -> void:
+	encyclopedia_mode = kind
+	encyclopedia_id = "reed" if kind == "plants" else "skiff"
+
+func switch_world(index: int) -> void:
+	world = index
+
+func prepare(index: int) -> void:
+	if index > save.frontier:
+		return
+	level = index
+	world = int(index / 5.0)
+	var available := Fusion.available(data, save, index)
+	deck.clear()
+	for id in available:
+		if data.plants[id].role != "融合" and deck.size() < 7:
+			deck.append(id)
+	for id in save.recipes:
+		if available.has(id) and deck.size() < 8:
+			deck.append(id)
+	go("loadout")
+
+func change_deck(id: String) -> void:
+	if deck.has(id):
+		deck.erase(id)
+	elif deck.size() < 8:
+		deck.append(id)
+
+func start_level() -> void:
+	if deck.is_empty():
+		return
+	battle = Battle.new(data, data.levels[level], deck, audio.play)
+	arena.setup(data.worlds[battle.level.world].id, battle.grid)
+	selection = ""
+	pace = 1.0
+	modal = ""
+	screen = "battle"
+	audio.play_music("field")
+
+func choose(id: String) -> void:
+	selection = "" if selection == id else id
+
+func change_pace() -> void:
+	pace = 2.0 if pace == 1.0 else 1.0
+
+func pause() -> void:
+	modal = "pause"
+
+func resume() -> void:
+	modal = ""
+
+func conclude() -> void:
+	if battle.result == "win":
+		stars = 1
+		var intact: int = battle.grid.defenses.count(true)
+		if intact >= 3:
+			stars += 1
+		if intact == 5:
+			stars += 1
+		save_ok = save.record_win(level, stars)
+	else:
+		stars = 0
+	audio.play(battle.result)
+	modal = "result"
+
+func next_level() -> void:
+	if level + 1 < data.levels.size():
+		prepare(level + 1)
+	else:
+		go("map")
+
+func settings() -> void:
+	settings_return = modal
+	modal = "settings"
+
+func close_settings() -> void:
+	save_ok = save.persist() == OK
+	modal = settings_return
+
+func set_vol(key: String, step: float) -> void:
+	if key == "music":
+		save.music = clampf(save.music + step, 0, 1)
+	else:
+		save.sfx = clampf(save.sfx + step, 0, 1)
+	audio.volume(save.music, save.sfx)
+
+func toggle_fullscreen() -> void:
+	save.fullscreen = not save.fullscreen
+	if not DisplayServer.get_name() == "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if save.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+func toggle_reduced_motion() -> void:
+	save.reduced_motion = not save.reduced_motion
+
+func back() -> void:
+	match modal:
+		"settings": close_settings()
+		"pause": resume()
+		"result": go("map")
+		_:
+			match screen:
+				"battle": pause()
+				"loadout": go("map")
+				"book", "fusion": go(reference_return)
+				"title": pass
+				_: go("title")
+
+func craft(id: String) -> void:
+	for recipe in data.recipes:
+		if recipe.id == id and Fusion.assemble(recipe, data, save):
+			audio.play("boost")
+			return
+
+func exit_game() -> void:
+	if closing:
+		return
+	closing = true
+	set_process(false)
+	set_process_unhandled_input(false)
+	audio.stop_all()
+	await get_tree().create_timer(0.13).timeout
+	get_tree().quit()

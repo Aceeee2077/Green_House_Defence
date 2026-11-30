@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 86" width="140" height="86">
+<defs><linearGradient id="plate" x2=".3" y2="1"><stop stop-color="#869895"/><stop offset="1" stop-color="#556065"/></linearGradient></defs>
+<ellipse cx="72" cy="69" rx="58" ry="10" fill="#3c3a38" opacity=".57"/>
+<g stroke="#3c494b" stroke-width="4" stroke-linejoin="round"><path d="M22 59 30 29l52-11 34 10 13 33-19 13H32Z" fill="url(#plate)"/>
+<path d="M31 32 84 22l28 8 5 20-82 7Z" fill="#585f63"/>
+<path d="M40 34l13-3-9 24-11 1Zm28-5 13-3-10 27-12 1Zm28-2 13 4-8 19-13 1Z" fill="#e5a365" stroke="none"/></g>
+<g fill="#f4d5ab"><circle cx="38" cy="62" r="3"/><circle cx="111" cy="60" r="3"/><path d="m36 46 6-12m33 15 9-23" fill="none" stroke="#f4d5ab" stroke-width="1.8"/></g>
+</svg>

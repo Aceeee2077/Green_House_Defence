@@ -1,0 +1,367 @@
+extends Node2D
+
+const Grid = preload("res://scripts/grid_manager.gd")
+const Fusion = preload("res://scripts/fusion_system.gd")
+const SceneArt = preload("res://scripts/battle_view.gd")
+const INK := Color("#102a2c")
+const PANEL := Color("#183b36")
+const PANEL_HI := Color("#284c41")
+const MINT := Color("#dbe9b2")
+const GOLD := Color("#ffd280")
+const MUTED := Color("#b6cab6")
+const WHITE := Color("#f9f4df")
+const EDGE := Color("#658578")
+const BRASS := Color("#9a8152")
+const FOCUS := Color("#ffe2a2")
+const DISABLED_TEXT := Color("#9bb4aa")
+const SCREEN := Rect2(0, 0, 1600, 900)
+
+var g
+var face := SystemFont.new()
+var bold := SystemFont.new()
+var art: Dictionary = {}
+var zones: Array = []
+var styles: Dictionary = {}
+var pointer := Vector2.ZERO
+var clickable := false
+var field_view
+var keyboard_mode := false
+var focus_index := -1
+var focus_scope := ""
+
+func _init(controller) -> void:
+	g = controller
+	field_view = SceneArt.new(self)
+	for font in [face, bold]:
+		font.font_names = ["Microsoft YaHei", "Microsoft JhengHei", "Noto Sans CJK SC", "Arial"]
+	bold.font_weight = 700
+
+func _ready() -> void:
+	art.title = load("res://assets/title.png")
+	for item in ["shovel", "pulse", "cart", "cart_dock"]:
+		art["tool_" + item] = load("res://assets/tools/" + item + ".svg")
+	for item in ["sun_dew", "pulse_bean"]:
+		art[item] = load("res://assets/pickups/" + item + ".svg")
+	for kind in ["plants", "enemies"]:
+		var group: Dictionary = g.data.get(kind)
+		for id in group:
+			art[id] = load("res://assets/%s/%s.svg" % [kind, id])
+	for region in g.data.worlds:
+		art[region.id + "_scene"] = load("res://assets/terrain/" + region.id + ".png")
+
+func activate(point: Vector2) -> bool:
+	keyboard_mode = false
+	focus_index = -1
+	for i in range(zones.size() - 1, -1, -1):
+		var zone: Dictionary = zones[i]
+		if zone.rect.has_point(point):
+			call_zone(zone)
+			return true
+	return false
+
+func call_zone(zone: Dictionary) -> void:
+	if zone.enabled:
+		g.audio.play("ui")
+		zone.action.call()
+	zones.clear()
+	queue_redraw()
+
+func step_focus(delta: int) -> void:
+	keyboard_mode = true
+	if zones.is_empty():
+		return
+	var current := focus_index
+	if current < 0 and delta < 0:
+		current = 0
+	for _step in range(zones.size()):
+		current = posmod(current + delta, zones.size())
+		if zones[current].enabled:
+			focus_index = current
+			queue_redraw()
+			return
+
+func activate_focus() -> bool:
+	if not keyboard_mode or focus_index < 0 or focus_index >= zones.size():
+		return false
+	var zone: Dictionary = zones[focus_index]
+	if not zone.enabled:
+		return false
+	call_zone(zone)
+	return true
+
+func box(rect: Rect2, fill: Color, rim: Color = Color.TRANSPARENT, radius: int = 14, width: int = 1) -> void:
+	var key := [fill, rim, radius, width]
+	var style: StyleBoxFlat = styles.get(key)
+	if style == null:
+		style = StyleBoxFlat.new()
+		style.bg_color = fill
+		style.border_color = rim
+		style.set_border_width_all(width)
+		style.set_corner_radius_all(radius)
+		if styles.size() > 100:
+			styles.clear()
+		styles[key] = style
+	draw_style_box(style, rect)
+
+func label(value: String, x: float, y: float, size: int = 22, tint: Color = WHITE, heavy: bool = false) -> void:
+	draw_string(bold if heavy else face, Vector2(x,y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
+
+func middle(value: String, rect: Rect2, size: int = 22, tint: Color = WHITE, heavy: bool = false) -> void:
+	var font := bold if heavy else face
+	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	label(value, rect.get_center().x - width / 2, rect.get_center().y + (font.get_ascent(size) - font.get_descent(size)) / 2, size, tint, heavy)
+
+func small_rule(x: float, y: float, width: float, color: Color = EDGE) -> void:
+	draw_line(Vector2(x,y), Vector2(x + width,y), color, 1.0, true)
+
+func texture(id: String, rect: Rect2, tint: Color = Color.WHITE) -> void:
+	if art.has(id) and art[id] != null:
+		draw_texture_rect(art[id], rect, false, tint)
+
+func hit(rect: Rect2, action: Callable, enabled: bool = true) -> bool:
+	zones.append({"rect":rect, "action":action, "enabled":enabled})
+	var hover := rect.has_point(pointer) and enabled
+	clickable = clickable or hover
+	return hover
+
+func button(rect: Rect2, title: String, action: Callable, primary: bool = false, enabled: bool = true, icon: String = "") -> void:
+	var hover := hit(rect, action, enabled)
+	var press := hover and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var fill := MINT if primary else PANEL_HI
+	var text_color := INK if primary else WHITE
+	if not enabled:
+		fill = INK
+		text_color = DISABLED_TEXT
+	elif press:
+		fill = fill.darkened(0.07)
+	elif hover:
+		fill = fill.lightened(0.19)
+	box(Rect2(rect.position + Vector2(0,4),rect.size), Color(0.02,0.10,0.11,0.65))
+	box(rect, fill, BRASS if primary and enabled else EDGE, 15)
+	var text_rect := rect
+	if not icon.is_empty():
+		texture(icon, Rect2(rect.position + Vector2(13, 3), Vector2(46, 46)))
+		text_rect.position.x += 55
+		text_rect.size.x -= 68
+	middle(title, text_rect, 21, text_color, true)
+
+func _draw() -> void:
+	zones.clear()
+	pointer = get_local_mouse_position()
+	clickable = false
+	var scope: String = g.screen + "/" + g.modal
+	if focus_scope != scope:
+		focus_scope = scope
+		focus_index = -1
+	match g.screen:
+		"title": title_page()
+		"map": map_page()
+		"loadout": loadout()
+		"book": book()
+		"fusion": fusion_page()
+		"battle": field_view.draw_field(g)
+	if g.modal != "":
+		zones.clear()
+		clickable = false
+		overlay()
+	if keyboard_mode:
+		if focus_index < 0 or focus_index >= zones.size() or not zones[focus_index].enabled:
+			step_focus(1)
+		if focus_index >= 0 and focus_index < zones.size():
+			box(zones[focus_index].rect.grow(3),Color.TRANSPARENT,FOCUS,17,3)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if clickable else Input.CURSOR_ARROW)
+
+func backdrop() -> void:
+	texture("title", SCREEN, Color("#718c81"))
+	draw_rect(SCREEN, Color(0.035,0.13,0.15,0.88))
+	if g.save.reduced_motion:
+		return
+	for i in range(13):
+		var p := Vector2(fposmod(i * 271.371,1600),fposmod(i * 127.19 - g.ui_time * 10,900))
+		draw_circle(p, 1.5 + (i % 3), Color(0.80,0.94,0.56,0.25), true, -1, true)
+
+func header(tag: String, title: String, desc: String, back: String = "返回首页") -> void:
+	backdrop()
+	label(tag, 86, 75, 18, GOLD, true)
+	label(title, 82, 145, 58, WHITE, true)
+	label(desc, 86, 191, 22, MUTED)
+	button(Rect2(1319,76,195,48), back, g.back)
+	small_rule(86, 216, 1428)
+
+func title_page() -> void:
+	texture("title", SCREEN)
+	for i in range(24):
+		var shade := 0.58 * (1.0 - smoothstep(350.0, 900.0, float(i * 40)))
+		draw_rect(Rect2(i * 40,0,40,900),Color(INK,shade))
+	if not g.save.reduced_motion:
+		for i in range(33):
+			var p := Vector2(fposmod(i * 168.25 + sin(g.ui_time + i) * 15,1600), fposmod(i * 99.19 - g.ui_time * (8 + i % 7),900))
+			var alpha := 0.2 + sin(g.ui_time * 1.3 + i) * 0.18
+			draw_circle(p, 2.50 if i % 5 == 0 else 1.55, Color(0.89,1.0,0.59,alpha), true,-1,true)
+	small_rule(107, 204, 58, GOLD)
+	label("GREENHOUSE DEFENSE", 182, 211, 22, GOLD, true)
+	label("温室防线", 100, 350, 116, WHITE, true)
+	label("播种守卫，收集光露，迎击铜铁军团。", 111, 414, 25, MINT)
+	button(Rect2(110,478,393,65), "继续战役" if not g.save.medals.is_empty() else "开始战役", g.show_map, true)
+	button(Rect2(110,558,190,51), "融合工坊", g.open_reference.bind("fusion"))
+	button(Rect2(313,558,190,51), "战地档案", g.open_reference.bind("book"))
+	button(Rect2(110,623,190,51), "设置", g.settings)
+	button(Rect2(313,623,190,51), "退出", g.exit_game)
+
+func map_page() -> void:
+	var world: Dictionary = g.data.worlds[g.world]
+	header("战役地图", "温室远征", "穿越三片区域，修复被铜铁军团夺走的温室。")
+	for i in range(g.data.worlds.size()):
+		var region: Dictionary = g.data.worlds[i]
+		var rect := Rect2(86 + i * 481,246,464,207)
+		var tint := Color(region.color)
+		var hover := hit(rect, g.switch_world.bind(i))
+		box(rect, PANEL_HI if hover or i == g.world else PANEL, tint if i == g.world else EDGE, 16, 2)
+		var view_rect := Rect2(rect.position + Vector2(11,11),Vector2(rect.size.x - 22,113))
+		var scene: Texture2D = art[region.id + "_scene"]
+		var source := Rect2(0, 12, scene.get_width(), scene.get_width() * view_rect.size.y / view_rect.size.x)
+		draw_texture_rect_region(scene,view_rect,source,Color("#a8bcb1"))
+		draw_rect(view_rect,Color(0.10,0.19,0.16,0.20))
+		label("区域 %02d" % (i + 1), rect.position.x+24, rect.position.y+42, 19, GOLD, true)
+		label(region.name, rect.position.x+21, rect.position.y+164, 34, WHITE, true)
+		label("已开放" if g.save.frontier >= i*5 else "待解锁",rect.end.x-97,rect.end.y-25,16,tint)
+	label(world.notes, 88, 505, 22, Color(world.color))
+	for i in range(5):
+		var index: int = g.world * 5 + i
+		var stage: Dictionary = g.data.levels[index]
+		var rect := Rect2(86 + i * 288,537,273,190)
+		var enabled: bool = index <= g.save.frontier
+		var hover := hit(rect, g.prepare.bind(index), enabled)
+		box(rect, PANEL_HI.lightened(0.12) if hover else PANEL if enabled else INK, Color(world.color) if hover else EDGE, 13)
+		label("%02d / %02d" % [g.world + 1,i + 1],rect.position.x+19,rect.position.y+39,18,GOLD if enabled else MUTED)
+		label(stage.name,rect.position.x+18,rect.position.y+91,29,WHITE if enabled else MUTED,true)
+		var medals: int = g.save.medals.get(index,0)
+		label(("印记  %d / 3" % medals) if medals else "进入备战" if enabled else "上一关通关后开放",rect.position.x+20,rect.end.y-30,17,MINT if enabled else MUTED)
+	button(Rect2(86,780,170,52),"融合工坊",g.open_reference.bind("fusion"))
+	button(Rect2(271,780,170,52),"战地档案",g.open_reference.bind("book"))
+	label("已完成 %d / 15 关" % g.save.medals.size(),1294,814,20,MUTED)
+
+func seed_card(id: String, rect: Rect2, action: Callable, chosen: bool = false, enabled: bool = true, compact: bool = false) -> bool:
+	var d: Dictionary = g.data.plants[id]
+	var tint := Color(d.color)
+	var hover := hit(rect, action, enabled)
+	var fill := PANEL_HI.lightened(0.15) if hover else PANEL_HI if chosen else PANEL
+	box(rect, fill, tint if chosen or hover else EDGE, 11, 2 if chosen else 1)
+	var size := 75 if compact else 88
+	texture(id, Rect2(rect.get_center().x-size/2.0,rect.position.y+5,size,size),Color.WHITE if enabled else Color("#8da298"))
+	middle(d.name, Rect2(rect.position + Vector2(0,size-4),Vector2(rect.size.x,29)), 18 if compact else 21, WHITE, true)
+	middle("%d 光露" % d.cost if compact else "%s   ·   %d 光露" % [d.role,d.cost], Rect2(rect.position + Vector2(0,size+21),Vector2(rect.size.x,24)), 16 if compact else 17, GOLD)
+	if chosen and not compact:
+		var chip := Rect2(rect.end.x - 56,rect.position.y+9,46,23)
+		box(chip,MINT,Color.TRANSPARENT,7)
+		middle("已选",chip,14,INK,true)
+	return hover
+
+func loadout() -> void:
+	var stage: Dictionary = g.data.levels[g.level]
+	var region: Dictionary = g.data.worlds[stage.world]
+	header(region.name + "   /   第 %02d 关" % (g.level % 5 + 1), stage.name, stage.brief, "返回地图")
+	var available := Fusion.available(g.data,g.save,g.level)
+	var chosen_id := ""
+	for i in range(available.size()):
+		var id: String = available[i]
+		var rect := Rect2(86 + (i % 7)*204, 245 + int(i / 7.0)*152, 190, 140)
+		if seed_card(id,rect,g.change_deck.bind(id),g.deck.has(id),g.deck.has(id) or g.deck.size() < 8):
+			chosen_id = id
+	label("已选 %d / 8" % g.deck.size(), 88, 748, 22, MINT, true)
+	if not chosen_id.is_empty():
+		var d: Dictionary = g.data.plants[chosen_id]
+		label(d.name + "   " + d.desc + "  /  脉能：" + d.boost, 227,748,18,WHITE)
+	label("初始光露 %d  ·  %d 波攻势" % [stage.sun,stage.waves.size()], 87, 817, 22, GOLD)
+	button(Rect2(1209,776,304,63),"守卫温室",g.start_level,true,g.deck.size()>0)
+
+func book() -> void:
+	header("温室笔记","战地档案","查看植物的种植条件、脉能技和敌军行为。","返回地图" if g.reference_return=="map" else "返回首页")
+	button(Rect2(86,240,147,48),"守卫植物",g.set_book.bind("plants"),g.encyclopedia_mode=="plants")
+	button(Rect2(249,240,147,48),"铜铁军团",g.set_book.bind("enemies"),g.encyclopedia_mode=="enemies")
+	var group: Dictionary = g.data.get(g.encyclopedia_mode)
+	var index := 0
+	for id in group:
+		var d: Dictionary = group[id]
+		var rect := Rect2(86 + (index % 7)*119, 313 + int(index / 7.0)*140,109,131)
+		var hover := hit(rect,g.inspect.bind(id))
+		box(rect,PANEL_HI if hover or id==g.encyclopedia_id else PANEL,Color(d.color) if id == g.encyclopedia_id else EDGE)
+		texture(id,Rect2(rect.position+Vector2(9,4),Vector2(91,91)))
+		middle(d.name,Rect2(rect.position+Vector2(0,92),Vector2(109,29)),14,WHITE,true)
+		index += 1
+	var unit: Dictionary = group[g.encyclopedia_id]
+	box(Rect2(936,245,578,524),PANEL,EDGE,20)
+	texture(unit.id,Rect2(1112,263,215,215))
+	label(unit.name,970,525,40,Color(unit.color),true)
+	label(unit.desc,972,575,20,WHITE)
+	if g.encyclopedia_mode == "plants":
+		label("光露 %d   ·   耐久 %d   ·   冷却 %.1f 秒" % [unit.cost,unit.hp,unit.cooldown],972,622,22,MUTED)
+		label("脉能技   " + unit.boost,972,670,20,GOLD)
+	else:
+		label("耐久 %d   ·   攻击 %d   ·   移速 %d" % [unit.hp,unit.damage,unit.speed],972,625,22,MUTED)
+
+func fusion_page() -> void:
+	header("温室设施","融合工坊","将两种已解锁的母株登记为新种子，之后可在备战时装备。","返回地图" if g.reference_return=="map" else "返回首页")
+	for i in range(g.data.recipes.size()):
+		var recipe: Dictionary = g.data.recipes[i]
+		var d: Dictionary = g.data.plants[recipe.id]
+		var p := Vector2(86 + (i % 3)*481, 243 + int(i / 3.0)*289)
+		box(Rect2(p,Vector2(465,260)),PANEL,EDGE,15)
+		for j in range(3):
+			var id: String = [recipe.a,recipe.b,recipe.id][j]
+			texture(id, Rect2(p+Vector2(25 + j*145,10),Vector2(96,93)))
+			middle(g.data.plants[id].name,Rect2(p+Vector2(12+j*145,92),Vector2(122,28)),16,WHITE,true)
+		label("+",p.x+130,p.y+66,26,GOLD,true)
+		label("→",p.x+271,p.y+66,26,GOLD,true)
+		label(d.desc,p.x+20,p.y+159,19,Color(d.color))
+		var crafted: bool = g.save.recipes.has(recipe.id)
+		var enabled: bool = Fusion.eligible(recipe,g.data,g.save) and not crafted
+		button(Rect2(p+Vector2(20,189),Vector2(424,50)),"已登记" if crafted else "登记种子" if enabled else "尚未解锁母株",g.craft.bind(recipe.id),true,enabled)
+
+func overlay() -> void:
+	draw_rect(SCREEN,Color(0.018,0.068,0.085,0.82))
+	var panel := Rect2(487,178,626,544)
+	box(panel,PANEL,EDGE,23,2)
+	small_rule(535, 270, 530)
+	match g.modal:
+		"pause":
+			label("战斗已暂停",535,248,42,WHITE,true)
+			button(Rect2(535,302,530,60),"继续防守",g.resume,true)
+			button(Rect2(535,380,530,60),"重新布置",g.start_level)
+			button(Rect2(535,458,530,60),"游戏设置",g.settings)
+			button(Rect2(535,536,530,60),"返回地图",g.go.bind("map"))
+		"settings":
+			label("游戏设置",535,248,42,WHITE,true)
+			for i in range(2):
+				var key: String = ["music","sfx"][i]
+				var value: float = g.save.get(key)
+				var y := 302 + i * 76
+				label("背景音乐" if i == 0 else "战斗音效",537,y+28,23,WHITE)
+				box(Rect2(537,y+40,162,6),INK,Color.TRANSPARENT,3)
+				if value > 0.0:
+					box(Rect2(537,y+40,162*value,6),MINT,Color.TRANSPARENT,3)
+				button(Rect2(742,y,59,49),"−",g.set_vol.bind(key,-0.1))
+				middle("%d%%" % roundi(value*100),Rect2(813,y,109,49),25,GOLD,true)
+				button(Rect2(931,y,59,49),"+",g.set_vol.bind(key,0.1))
+			button(Rect2(535,466,530,52),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
+			button(Rect2(535,533,530,52),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
+			button(Rect2(535,610,530,59),"保存并返回",g.close_settings,true)
+		"result":
+			var won: bool = g.battle.result == "win"
+			label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
+			label("温室印记   %d / 3" % g.stars if won else "调整阵容，再试一次",535,331,27,GOLD,true)
+			label("%s   ·   击退 %d 个敌人" % [g.battle.level.name,g.battle.kills],535,379,20,MUTED)
+			if won:
+				var lesson := "战役完成"
+				if g.level+1 < g.data.levels.size():
+					lesson = "已开放下一关"
+					for id in g.data.plants:
+						var plant: Dictionary = g.data.plants[id]
+						if plant.role != "融合" and plant.unlock == g.level + 1:
+							lesson += "   ·   " + plant.name
+				label(lesson if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
+				button(Rect2(535,472,530,60),"下一关" if g.level<14 else "返回战役地图",g.next_level,true)
+			else:
+				button(Rect2(535,472,530,60),"立即重试",g.start_level,true)
+			button(Rect2(535,552,257,55),"返回地图",g.go.bind("map"))
+			button(Rect2(809,552,256,55),"选择阵容",g.prepare.bind(g.level))
