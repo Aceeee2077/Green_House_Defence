@@ -10,7 +10,8 @@ func spawn(b, id: String, row: int, origin: float = -1.0) -> void:
 	serial += 1
 	actors.append({"d": d, "uid": serial, "row": row, "x": b.grid.ENTRY if origin < 0 else origin,
 		"hp": d.hp, "shield": 150.0 if d.mode == "shield" else 0.0, "effects": {},
-		"age": 0.0, "hit": 0.0, "dead": 0.0, "attack": 0.0, "cool": 0.65, "special": 8.0,
+		"age": 0.0, "hit": 0.0, "dead": 0.0, "attack": 0.0, "cool": 0.65,
+		"special": 3.0 if d.mode == "heal" else 8.0,
 		"jumped": false, "jump": 0.0, "jump_target": 0.0, "moving": true, "rezeal": 0.0, "revealed": d.mode != "stealth"})
 	if d.mode == "boss":
 		b.notice(d.name + " 出动")
@@ -44,6 +45,20 @@ func special(b, e: Dictionary, dt: float) -> void:
 			if e.d.mode == "boss":
 				spawn(b, "ward", posmod(e.row + 1, 5), e.x + 80)
 			b.fx(Combat.enemy_pos(b, e), "violet", 73)
+	if e.d.mode == "heal":
+		e.special -= dt
+		if e.special <= 0.0:
+			e.special += 3.4
+			var healed := false
+			for other in b.enemies.actors:
+				if other == e or other.hp <= 0 or other.hp >= other.d.hp:
+					continue
+				if Combat.enemy_pos(b, other).distance_to(Combat.enemy_pos(b, e)) <= 190.0:
+					other.hp = minf(other.d.hp, other.hp + e.d.damage)
+					b.fx(Combat.enemy_pos(b, other), "heal", 30.0)
+					healed = true
+			if healed:
+				b.fx(Combat.enemy_pos(b, e), "heal", 68.0)
 	if e.d.mode == "boss":
 		e.rezeal -= dt
 		if e.rezeal <= 0.0 and e.x < 1350:
@@ -79,7 +94,11 @@ func step(b, dt: float) -> void:
 		if e.effects.has("freeze"):
 			continue
 		special(b, e, dt)
-		var reach := 235.0 if e.d.mode == "ranged" else 46.0
+		var reach := 46.0
+		if e.d.mode == "ranged":
+			reach = 235.0
+		elif e.d.mode == "heal":
+			reach = 0.0
 		var p := target(b, e, reach)
 		if not p.is_empty():
 			e.revealed = true
@@ -99,6 +118,9 @@ func step(b, dt: float) -> void:
 						if other != p and b.grid.center(other.tile).distance_to(b.grid.center(p.tile)) <= 125:
 							Combat.plant_hit(b, other, e.d.damage * 0.55)
 					b.fx(b.grid.center(p.tile), "fire", 95)
+				if e.d.mode == "corrode":
+					p.acid = 4.0
+					b.fx(b.grid.center(p.tile), "violet", 34)
 				Combat.plant_hit(b, p, e.d.damage)
 			continue
 		if e.x < 1050 or not target(b, e, 145.0).is_empty():

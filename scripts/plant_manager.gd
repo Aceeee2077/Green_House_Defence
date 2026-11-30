@@ -16,7 +16,7 @@ func add(b, id: String, tile: Vector2i) -> bool:
 	for a in d.actions:
 		timers.append(1.0 if a.type == "produce" else float(d.interval) if a.type == "bomb" else 0.12)
 	b.grid.plots[tile] = {"tile": tile, "d": d, "hp": d.hp, "timers": timers,
-		"age": 0.0, "pulse": 0.3, "hit": 0.0, "armor": 0.0}
+		"age": 0.0, "pulse": 0.3, "hit": 0.0, "armor": 0.0, "acid": 0.0}
 	cooldowns[id] = d.cooldown
 	b.resources.sun -= int(d.cost)
 	b.fx(b.grid.center(tile) + Vector2(0, 27), "mint", 45)
@@ -47,6 +47,7 @@ func step(b, dt: float) -> void:
 		p.pulse = maxf(0, p.pulse - dt)
 		p.hit = maxf(0, p.hit - dt)
 		p.armor = maxf(0, p.armor - dt)
+		p.acid = maxf(0, p.acid - dt)
 		for n in range(p.d.actions.size()):
 			p.timers[n] -= dt
 			if p.timers[n] <= 0:

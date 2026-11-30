@@ -133,7 +133,12 @@ func plant(p: Dictionary, world: int) -> void:
 	if p.armor > 0:
 		v.draw_arc(point,43,0,TAU,24,Color(0.88,1,0.75,0.64),3,true)
 	v.draw_set_transform(point + Vector2(p.pulse*13,-8+sin(p.age*2.3)*2.7),wobble,Vector2(swell,1.0/swell))
-	v.texture(p.d.id,Rect2(-size/2,-size/2,size,size), Color("#ffc7ad") if p.hit>0 else Color.WHITE)
+	var tint := Color.WHITE
+	if p.hit > 0:
+		tint = Color("#ffc7ad")
+	elif p.get("acid", 0.0) > 0.0:
+		tint = Color("#d6ff9a")
+	v.texture(p.d.id,Rect2(-size/2,-size/2,size,size),tint)
 	v.draw_set_transform(Vector2.ZERO)
 	if p.hp < p.d.hp:
 		bar(point+Vector2(-27,39),54,4,p.hp/p.d.hp,MINT)

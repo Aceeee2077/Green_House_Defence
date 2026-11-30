@@ -21,7 +21,8 @@ ASSETS = ROOT / "assets"
 ACTION_TYPES = {"shot", "produce", "charge", "bomb", "melee", "aura", "heal"}
 STATUS_TYPES = {"", "slow", "freeze", "root", "burn", "poison", "push"}
 SHOT_COLORS = {"mint", "gold", "ice", "fire", "violet"}
-ENEMY_MODES = {"walk", "armor", "rush", "shield", "jump", "ranged", "summon", "smash", "stealth", "boss"}
+ENEMY_MODES = {"walk", "armor", "rush", "shield", "jump", "ranged", "summon", "smash", "stealth", "boss",
+               "corrode", "heal", "split"}
 REQUIRED_PLANT = {"id", "name", "role", "desc", "unlock", "cost", "hp", "cooldown", "damage", "interval", "color", "boost", "actions"}
 REQUIRED_ENEMY = {"id", "name", "desc", "hp", "speed", "damage", "interval", "mode", "color"}
 AUDIO = {"menu", "field", "plant", "collect", "fire", "hit", "death", "blast", "flag", "boost", "win", "loss", "ui"}

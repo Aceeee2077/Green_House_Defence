@@ -31,7 +31,8 @@ static func enemy_hit(b, e: Dictionary, damage: float, status: String = "", dire
 static func plant_hit(b, plant: Dictionary, damage: float) -> void:
 	if plant.hp <= 0:
 		return
-	plant.hp -= damage * (0.25 if plant.armor > 0.0 else 1.0)
+	var acid := 1.25 if plant.get("acid", 0.0) > 0.0 else 1.0
+	plant.hp -= damage * acid * (0.25 if plant.armor > 0.0 else 1.0)
 	plant.hit = 0.20
 	b.fx(b.grid.center(plant.tile), "scrap", 26)
 	if plant.hp <= 0:
