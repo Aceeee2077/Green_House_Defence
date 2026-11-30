@@ -19,6 +19,7 @@ func add(b, id: String, tile: Vector2i) -> bool:
 		"age": 0.0, "pulse": 0.3, "hit": 0.0, "armor": 0.0, "acid": 0.0}
 	cooldowns[id] = d.cooldown
 	b.resources.sun -= int(d.cost)
+	b.plants_planted += 1
 	b.fx(b.grid.center(tile) + Vector2(0, 27), "mint", 45)
 	b.sound("plant")
 	return true

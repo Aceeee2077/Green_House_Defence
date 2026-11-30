@@ -2,6 +2,7 @@ extends Node2D
 
 const Grid = preload("res://scripts/grid_manager.gd")
 const Fusion = preload("res://scripts/fusion_system.gd")
+const Achievements = preload("res://scripts/achievement_system.gd")
 const SceneArt = preload("res://scripts/battle_view.gd")
 const INK := Color("#102a2c")
 const PANEL := Color("#183b36")
@@ -42,6 +43,8 @@ func _ready() -> void:
 		art["tool_" + item] = load("res://assets/tools/" + item + ".svg")
 	for item in ["sun_dew", "pulse_bean"]:
 		art[item] = load("res://assets/pickups/" + item + ".svg")
+	for icon in ["star", "seal", "hourglass", "calendar", "shield"]:
+		art["ui_" + icon] = load("res://assets/ui/" + icon + ".svg")
 	for kind in ["plants", "enemies"]:
 		var group: Dictionary = g.data.get(kind)
 		for id in group:
@@ -159,6 +162,7 @@ func _draw() -> void:
 		"loadout": loadout()
 		"book": book()
 		"fusion": fusion_page()
+		"achievements": achievements_page()
 		"battle": field_view.draw_field(g)
 	if g.modal != "":
 		zones.clear()
@@ -207,7 +211,8 @@ func title_page() -> void:
 	button(Rect2(313,558,190,51), "战地档案", g.open_reference.bind("book"))
 	button(Rect2(110,623,190,51), "设置", g.settings)
 	button(Rect2(313,623,190,51), "退出", g.exit_game)
-	button(Rect2(110,688,393,51), "无尽试炼", g.start_endless)
+	button(Rect2(110,688,190,51), "无尽试炼", g.start_endless)
+	button(Rect2(313,688,190,51), "成就", g.open_reference.bind("achievements"))
 	if g.save.endless_best > 0:
 		label("无尽最佳   %d 波" % g.save.endless_best, 528, 719, 17, GOLD)
 
@@ -243,6 +248,7 @@ func map_page() -> void:
 	button(Rect2(86,780,170,52),"融合工坊",g.open_reference.bind("fusion"))
 	button(Rect2(271,780,170,52),"战地档案",g.open_reference.bind("book"))
 	button(Rect2(456,780,170,52),"无尽试炼",g.start_endless)
+	button(Rect2(641,780,170,52),"成就",g.open_reference.bind("achievements"))
 	label("已完成 %d / 15 关" % g.save.medals.size(),1294,814,20,MUTED)
 
 func seed_card(id: String, rect: Rect2, action: Callable, chosen: bool = false, enabled: bool = true, compact: bool = false) -> bool:
@@ -328,6 +334,26 @@ func fusion_page() -> void:
 		var enabled: bool = Fusion.eligible(recipe,g.data,g.save) and not crafted
 		button(Rect2(p+Vector2(20,height-56),Vector2(424,46)),"已登记" if crafted else "登记种子" if enabled else "尚未解锁母株",g.craft.bind(recipe.id),true,enabled)
 
+func achievements_page() -> void:
+	header("温室档案","成就","记录防守、融合与无尽试炼中的里程碑。","返回地图" if g.reference_return=="map" else "返回首页")
+	var items: Array = Achievements.LIST
+	label("已解锁 %d / %d" % [g.save.achievements.size(),items.size()],1237,196,17,GOLD,true)
+	for i in range(items.size()):
+		var item: Dictionary = items[i]
+		var done: bool = g.save.achievements.has(item.id)
+		var rect := Rect2(86 + (i % 3)*481, 245 + int(i / 3.0)*160, 464, 144)
+		var tint := Color(item.tint)
+		box(rect, PANEL_HI if done else PANEL, tint if done else EDGE, 14, 2 if done else 1)
+		texture("ui_star" if done else "ui_shield", Rect2(rect.position + Vector2(16,26), Vector2(70,70)), Color.WHITE if done else Color("#82988f"))
+		label(item.name, rect.position.x+100, rect.position.y+48, 25, WHITE if done else MUTED, true)
+		label(item.desc, rect.position.x+101, rect.position.y+79, 17, MUTED)
+		var current: int = Achievements.progress(item, g.save)
+		var target: int = Achievements.goal(item, g.data)
+		var ratio := clampf(float(current) / maxf(1.0, float(target)), 0.0, 1.0)
+		box(Rect2(rect.position.x+101, rect.position.y+96, 330, 6), INK, Color.TRANSPARENT, 3)
+		box(Rect2(rect.position.x+101, rect.position.y+96, 330*ratio, 6), tint, Color.TRANSPARENT, 3)
+		label("已达成" if done else "%d / %d" % [mini(current,target),target], rect.position.x+101, rect.position.y+126, 15, tint, done)
+
 func overlay() -> void:
 	draw_rect(SCREEN,Color(0.018,0.068,0.085,0.82))
 	var panel := Rect2(487,178,626,544)
@@ -362,7 +388,10 @@ func overlay() -> void:
 				label("试炼完成" if won else "试炼结束",535,248,42,WHITE,true)
 				label("坚持 %d 波   ·   最佳 %d 波" % [g.endless_wave,g.save.endless_best],535,331,27,GOLD,true)
 				label("无尽试炼   ·   击退 %d 个敌人" % g.battle.kills,535,379,20,MUTED)
-				label("最佳记录已保存" if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
+				var note := "最佳记录已保存" if g.save_ok else "进度写入失败，请检查存档目录"
+				if not g.new_achievements.is_empty():
+					note += "   ·   新成就 %d" % g.new_achievements.size()
+				label(note,535,428,20,MINT)
 				button(Rect2(535,472,530,60),"再来一次",g.start_endless,true)
 				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
 			else:
@@ -377,9 +406,13 @@ func overlay() -> void:
 							var plant: Dictionary = g.data.plants[id]
 							if plant.role != "融合" and plant.unlock == g.level + 1:
 								lesson += "   ·   " + plant.name
+					if not g.new_achievements.is_empty():
+						lesson += "   ·   新成就 %d" % g.new_achievements.size()
 					label(lesson if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
 					button(Rect2(535,472,530,60),"下一关" if g.level<14 else "返回战役地图",g.next_level,true)
 				else:
+					if not g.new_achievements.is_empty():
+						label("新成就 %d 个   ·   已记录" % g.new_achievements.size(),535,428,20,MINT)
 					button(Rect2(535,472,530,60),"立即重试",g.start_level,true)
 				button(Rect2(535,552,257,55),"返回地图",g.go.bind("map"))
 				button(Rect2(809,552,256,55),"选择阵容",g.prepare.bind(g.level))

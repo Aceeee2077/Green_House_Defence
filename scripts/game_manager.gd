@@ -5,6 +5,7 @@ const Progress = preload("res://scripts/save_manager.gd")
 const Fusion = preload("res://scripts/fusion_system.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Endless = preload("res://scripts/endless_mode.gd")
+const Achievements = preload("res://scripts/achievement_system.gd")
 const Presentation = preload("res://scripts/ui_manager.gd")
 const Sound = preload("res://scripts/audio_manager.gd")
 const Arena = preload("res://arena.tscn")
@@ -25,6 +26,7 @@ var selection := ""
 var pace := 1.0
 var mode := "campaign"
 var endless_wave := 1
+var new_achievements: Array = []
 var stars := 0
 var save_ok := true
 var encyclopedia_id := "reed"
@@ -142,6 +144,7 @@ func start_level() -> void:
 	if deck.is_empty():
 		return
 	mode = "campaign"
+	new_achievements = []
 	battle = Battle.new(data, data.levels[level], deck, audio.play)
 	arena.setup(data.worlds[battle.level.world].id, battle.grid)
 	selection = ""
@@ -167,6 +170,7 @@ func start_endless() -> void:
 		return
 	mode = "endless"
 	endless_wave = 1
+	new_achievements = []
 	var seed_value := int(Time.get_unix_time_from_system()) % 100000
 	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play)
 	arena.setup(data.worlds[0].id, battle.grid)
@@ -212,6 +216,13 @@ func conclude() -> void:
 		save_ok = save.record_win(level, stars)
 	else:
 		stars = 0
+	save.stats.kills = int(save.stats.kills) + battle.kills
+	save.stats.plants = int(save.stats.plants) + battle.plants_planted
+	save.stats.sun = int(save.stats.sun) + battle.sun_collected
+	new_achievements = Achievements.evaluate(data, save)
+	if not new_achievements.is_empty():
+		save.achievements.append_array(new_achievements)
+	save_ok = save.persist() == OK and save_ok
 	audio.play(battle.result)
 	modal = "result"
 
@@ -253,7 +264,7 @@ func back() -> void:
 			match screen:
 				"battle": pause()
 				"loadout": go("map")
-				"book", "fusion": go(reference_return)
+				"book", "fusion", "achievements": go(reference_return)
 				"title": pass
 				_: go("title")
 

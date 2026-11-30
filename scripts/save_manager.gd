@@ -8,6 +8,8 @@ var frontier := 0
 var medals: Dictionary = {}
 var recipes: Array = []
 var endless_best := 0
+var achievements: Array = []
+var stats: Dictionary = {"kills": 0, "plants": 0, "sun": 0}
 var music := 0.64
 var sfx := 0.76
 var fullscreen := false
@@ -27,6 +29,9 @@ func _init(save_path: String = FILE, previous_path: String = "") -> void:
 	medals = config.get_value("campaign", "medals", {})
 	recipes = config.get_value("campaign", "recipes", [])
 	endless_best = clampi(int(config.get_value("campaign", "endless_best", 0)), 0, 40)
+	achievements = config.get_value("campaign", "achievements", [])
+	var stored: Dictionary = config.get_value("campaign", "stats", {})
+	stats = {"kills": int(stored.get("kills", 0)), "plants": int(stored.get("plants", 0)), "sun": int(stored.get("sun", 0))}
 	music = clampf(float(config.get_value("sound", "music", 0.64)), 0.0, 1.0)
 	sfx = clampf(float(config.get_value("sound", "sfx", 0.76)), 0.0, 1.0)
 	fullscreen = bool(config.get_value("video", "fullscreen", false))
@@ -50,6 +55,8 @@ func persist() -> int:
 	config.set_value("campaign", "medals", medals)
 	config.set_value("campaign", "recipes", recipes)
 	config.set_value("campaign", "endless_best", endless_best)
+	config.set_value("campaign", "achievements", achievements)
+	config.set_value("campaign", "stats", stats)
 	config.set_value("sound", "music", music)
 	config.set_value("sound", "sfx", sfx)
 	config.set_value("video", "fullscreen", fullscreen)

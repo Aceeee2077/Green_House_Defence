@@ -25,6 +25,8 @@ var particles: Array = []
 var audio: Callable
 var result := ""
 var kills := 0
+var plants_planted := 0
+var sun_collected := 0
 var trail_time := 0.0
 var rail_time := 7.0
 var trap_time := 8.0

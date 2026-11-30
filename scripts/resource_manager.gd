@@ -25,6 +25,7 @@ func collect(b, point: Vector2) -> bool:
 			energy += item.value
 		else:
 			sun += item.value
+			b.sun_collected += int(item.value)
 		b.fx(position(item), "heal" if item.kind == "energy" else "gold", 30.0)
 		b.sound("collect")
 		drops.remove_at(i)
