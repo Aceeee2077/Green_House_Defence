@@ -316,7 +316,7 @@ func hud(g, b, region: Dictionary, pickup_hint: String) -> void:
 	if not pickup_hint.is_empty():
 		hint = pickup_hint
 	v.label(hint,56,849,18,PALE)
-	v.label("点取光露   ·   右键取消选择",1248,849,16,MINT)
+	v.label("自动收集中" if b.auto_collect else "点取光露   ·   右键取消选择",1248,849,16,MINT)
 	if b.message_time > 0 and not b.message.is_empty():
 		var area := Rect2(569,244,462,52)
 		v.box(area,Color(0.06,0.17,0.20,0.93),Color(region.color),12)

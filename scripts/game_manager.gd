@@ -147,6 +147,7 @@ func start_level() -> void:
 	mode = "campaign"
 	new_achievements = []
 	battle = Battle.new(data, data.levels[level], deck, audio.play, save.difficulty)
+	battle.auto_collect = save.auto_collect
 	arena.setup(data.worlds[battle.level.world].id, battle.grid)
 	selection = ""
 	pace = 1.0
@@ -174,6 +175,7 @@ func start_endless() -> void:
 	new_achievements = []
 	var seed_value := int(Time.get_unix_time_from_system()) % 100000
 	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play, save.difficulty)
+	battle.auto_collect = save.auto_collect
 	arena.setup(data.worlds[0].id, battle.grid)
 	selection = ""
 	pace = 1.0
@@ -194,7 +196,7 @@ func choose(id: String) -> void:
 	selection = "" if selection == id else id
 
 func change_pace() -> void:
-	pace = 2.0 if pace == 1.0 else 1.0
+	pace = 1.0 if pace >= 3.0 else pace + 1.0
 
 func pause() -> void:
 	modal = "pause"
@@ -261,6 +263,11 @@ func difficulty_name() -> String:
 
 func cycle_difficulty() -> void:
 	save.difficulty = (save.difficulty + 1) % DIFFICULTY_NAMES.size()
+
+func toggle_auto_collect() -> void:
+	save.auto_collect = not save.auto_collect
+	if battle != null:
+		battle.auto_collect = save.auto_collect
 
 func back() -> void:
 	match modal:

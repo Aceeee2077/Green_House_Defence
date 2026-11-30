@@ -381,10 +381,11 @@ func overlay() -> void:
 				button(Rect2(742,y,59,49),"−",g.set_vol.bind(key,-0.1))
 				middle("%d%%" % roundi(value*100),Rect2(813,y,109,49),25,GOLD,true)
 				button(Rect2(931,y,59,49),"+",g.set_vol.bind(key,0.1))
-			button(Rect2(535,466,530,52),"战斗难度   ·   " + g.difficulty_name(),g.cycle_difficulty)
-			button(Rect2(535,520,530,52),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
-			button(Rect2(535,574,530,52),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
-			button(Rect2(535,632,530,56),"保存并返回",g.close_settings,true)
+			button(Rect2(535,452,530,46),"战斗难度   ·   " + g.difficulty_name(),g.cycle_difficulty)
+			button(Rect2(535,504,530,46),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
+			button(Rect2(535,556,530,46),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
+			button(Rect2(535,608,530,46),"自动收集   ·   " + ("已开启" if g.save.auto_collect else "已关闭"),g.toggle_auto_collect)
+			button(Rect2(535,660,530,52),"保存并返回",g.close_settings,true)
 		"result":
 			var won: bool = g.battle.result == "win"
 			if g.mode == "endless":

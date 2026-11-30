@@ -35,6 +35,7 @@ var message := ""
 var message_time := 0.0
 var speed_scale := 1.0
 var damage_scale := 1.0
+var auto_collect := false
 
 const SCALES := [
 	{"speed": 0.90, "damage": 0.80, "sun": 75},

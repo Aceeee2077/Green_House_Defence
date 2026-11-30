@@ -15,6 +15,7 @@ var sfx := 0.76
 var fullscreen := false
 var reduced_motion := false
 var difficulty := 1
+var auto_collect := false
 
 func _init(save_path: String = FILE, previous_path: String = "") -> void:
 	path = save_path
@@ -38,6 +39,7 @@ func _init(save_path: String = FILE, previous_path: String = "") -> void:
 	fullscreen = bool(config.get_value("video", "fullscreen", false))
 	reduced_motion = bool(config.get_value("video", "reduced_motion", false))
 	difficulty = clampi(int(config.get_value("game", "difficulty", 1)), 0, 2)
+	auto_collect = bool(config.get_value("game", "auto_collect", false))
 	if migrate:
 		persist()
 
@@ -64,6 +66,7 @@ func persist() -> int:
 	config.set_value("video", "fullscreen", fullscreen)
 	config.set_value("video", "reduced_motion", reduced_motion)
 	config.set_value("game", "difficulty", difficulty)
+	config.set_value("game", "auto_collect", auto_collect)
 	var err := config.save(path + ".tmp")
 	if err != OK:
 		return err

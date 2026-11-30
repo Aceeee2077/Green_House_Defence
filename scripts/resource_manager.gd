@@ -41,7 +41,18 @@ func step(b, dt: float) -> void:
 		drop(b.grid.center(tile) + Vector2(11, -13), 25)
 	for i in range(drops.size() - 1, -1, -1):
 		drops[i].t += dt
-		if drops[i].t > 17.0:
+		if b.auto_collect and drops[i].t >= 1.4 and (drops[i].kind != "energy" or energy < 5):
+			var item: Dictionary = drops[i]
+			if item.kind == "energy":
+				energy += item.value
+				b.energy_collected += int(item.value)
+			else:
+				sun += item.value
+				b.sun_collected += int(item.value)
+			b.fx(position(item), "heal" if item.kind == "energy" else "gold", 26)
+			b.sound("collect")
+			drops.remove_at(i)
+		elif drops[i].t > 17.0:
 			drops.remove_at(i)
 
 static func position(item: Dictionary) -> Vector2:
