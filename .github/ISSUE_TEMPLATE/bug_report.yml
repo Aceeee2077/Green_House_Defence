@@ -1,0 +1,60 @@
+name: 缺陷报告 · Bug report
+description: 报告可复现的崩溃、数值或界面问题
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先确认使用的是最新版本，并附上可复现步骤。
+        安全问题请改用 SECURITY.md 中的私密渠道。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 游戏内显示的版本号或提交哈希
+      placeholder: 1.1.1 / cba417d
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - 战斗与数值
+        - 关卡与波次
+        - 植物 / 敌人 / 融合
+        - 界面与操作
+        - 音频
+        - 存档
+        - 构建与导出
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 进入第 6 关
+        2. 装备霜瓷兰与棱笛蓟
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如有可能，请附上 Godot 控制台输出或截图
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      placeholder: Windows 11 x64 · Godot 4.5.2 · 1280×720 窗口

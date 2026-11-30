@@ -1,0 +1,40 @@
+name: 功能建议 · Feature request
+description: 提议新的植物、敌人、模式或体验改进
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查看 `docs/ROADMAP.md`，避免与已计划内容重复。
+        所有新美术必须为本项目原创，并可通过 `tools/` 中的生成器复现。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+      description: 描述当前的体验缺口，而不是先给出实现方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 类型
+      options:
+        - 新植物 / 融合
+        - 新敌人
+        - 新关卡 / 世界
+        - 系统与模式
+        - 界面与可用性
+        - 工程与工具
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案
