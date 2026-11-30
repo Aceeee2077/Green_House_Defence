@@ -207,6 +207,9 @@ func title_page() -> void:
 	button(Rect2(313,558,190,51), "战地档案", g.open_reference.bind("book"))
 	button(Rect2(110,623,190,51), "设置", g.settings)
 	button(Rect2(313,623,190,51), "退出", g.exit_game)
+	button(Rect2(110,688,393,51), "无尽试炼", g.start_endless)
+	if g.save.endless_best > 0:
+		label("无尽最佳   %d 波" % g.save.endless_best, 528, 719, 17, GOLD)
 
 func map_page() -> void:
 	var world: Dictionary = g.data.worlds[g.world]
@@ -239,6 +242,7 @@ func map_page() -> void:
 		label(("印记  %d / 3" % medals) if medals else "进入备战" if enabled else "上一关通关后开放",rect.position.x+20,rect.end.y-30,17,MINT if enabled else MUTED)
 	button(Rect2(86,780,170,52),"融合工坊",g.open_reference.bind("fusion"))
 	button(Rect2(271,780,170,52),"战地档案",g.open_reference.bind("book"))
+	button(Rect2(456,780,170,52),"无尽试炼",g.start_endless)
 	label("已完成 %d / 15 关" % g.save.medals.size(),1294,814,20,MUTED)
 
 func seed_card(id: String, rect: Rect2, action: Callable, chosen: bool = false, enabled: bool = true, compact: bool = false) -> bool:
@@ -333,9 +337,9 @@ func overlay() -> void:
 		"pause":
 			label("战斗已暂停",535,248,42,WHITE,true)
 			button(Rect2(535,302,530,60),"继续防守",g.resume,true)
-			button(Rect2(535,380,530,60),"重新布置",g.start_level)
+			button(Rect2(535,380,530,60),"重新试炼" if g.mode == "endless" else "重新布置",g.retry)
 			button(Rect2(535,458,530,60),"游戏设置",g.settings)
-			button(Rect2(535,536,530,60),"返回地图",g.go.bind("map"))
+			button(Rect2(535,536,530,60),"返回首页" if g.mode == "endless" else "返回地图",g.leave_battle)
 		"settings":
 			label("游戏设置",535,248,42,WHITE,true)
 			for i in range(2):
@@ -354,20 +358,28 @@ func overlay() -> void:
 			button(Rect2(535,610,530,59),"保存并返回",g.close_settings,true)
 		"result":
 			var won: bool = g.battle.result == "win"
-			label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
-			label("温室印记   %d / 3" % g.stars if won else "调整阵容，再试一次",535,331,27,GOLD,true)
-			label("%s   ·   击退 %d 个敌人" % [g.battle.level.name,g.battle.kills],535,379,20,MUTED)
-			if won:
-				var lesson := "战役完成"
-				if g.level+1 < g.data.levels.size():
-					lesson = "已开放下一关"
-					for id in g.data.plants:
-						var plant: Dictionary = g.data.plants[id]
-						if plant.role != "融合" and plant.unlock == g.level + 1:
-							lesson += "   ·   " + plant.name
-				label(lesson if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
-				button(Rect2(535,472,530,60),"下一关" if g.level<14 else "返回战役地图",g.next_level,true)
+			if g.mode == "endless":
+				label("试炼完成" if won else "试炼结束",535,248,42,WHITE,true)
+				label("坚持 %d 波   ·   最佳 %d 波" % [g.endless_wave,g.save.endless_best],535,331,27,GOLD,true)
+				label("无尽试炼   ·   击退 %d 个敌人" % g.battle.kills,535,379,20,MUTED)
+				label("最佳记录已保存" if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
+				button(Rect2(535,472,530,60),"再来一次",g.start_endless,true)
+				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
 			else:
-				button(Rect2(535,472,530,60),"立即重试",g.start_level,true)
-			button(Rect2(535,552,257,55),"返回地图",g.go.bind("map"))
-			button(Rect2(809,552,256,55),"选择阵容",g.prepare.bind(g.level))
+				label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
+				label("温室印记   %d / 3" % g.stars if won else "调整阵容，再试一次",535,331,27,GOLD,true)
+				label("%s   ·   击退 %d 个敌人" % [g.battle.level.name,g.battle.kills],535,379,20,MUTED)
+				if won:
+					var lesson := "战役完成"
+					if g.level+1 < g.data.levels.size():
+						lesson = "已开放下一关"
+						for id in g.data.plants:
+							var plant: Dictionary = g.data.plants[id]
+							if plant.role != "融合" and plant.unlock == g.level + 1:
+								lesson += "   ·   " + plant.name
+					label(lesson if g.save_ok else "进度写入失败，请检查存档目录",535,428,20,MINT)
+					button(Rect2(535,472,530,60),"下一关" if g.level<14 else "返回战役地图",g.next_level,true)
+				else:
+					button(Rect2(535,472,530,60),"立即重试",g.start_level,true)
+				button(Rect2(535,552,257,55),"返回地图",g.go.bind("map"))
+				button(Rect2(809,552,256,55),"选择阵容",g.prepare.bind(g.level))

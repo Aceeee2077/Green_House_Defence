@@ -4,6 +4,7 @@ const Catalog = preload("res://scripts/level_manager.gd")
 const Progress = preload("res://scripts/save_manager.gd")
 const Fusion = preload("res://scripts/fusion_system.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Endless = preload("res://scripts/endless_mode.gd")
 const Presentation = preload("res://scripts/ui_manager.gd")
 const Sound = preload("res://scripts/audio_manager.gd")
 const Arena = preload("res://arena.tscn")
@@ -22,6 +23,8 @@ var deck: Array = []
 var battle
 var selection := ""
 var pace := 1.0
+var mode := "campaign"
+var endless_wave := 1
 var stars := 0
 var save_ok := true
 var encyclopedia_id := "reed"
@@ -90,6 +93,7 @@ func go(page: String) -> void:
 	screen = page
 	modal = ""
 	if page != "battle":
+		mode = "campaign"
 		arena.hide()
 		audio.play_music("menu")
 		if battle != null:
@@ -137,6 +141,7 @@ func change_deck(id: String) -> void:
 func start_level() -> void:
 	if deck.is_empty():
 		return
+	mode = "campaign"
 	battle = Battle.new(data, data.levels[level], deck, audio.play)
 	arena.setup(data.worlds[battle.level.world].id, battle.grid)
 	selection = ""
@@ -144,6 +149,41 @@ func start_level() -> void:
 	modal = ""
 	screen = "battle"
 	audio.play_music("field")
+
+func endless_deck() -> Array:
+	var result: Array = []
+	var available := Fusion.available(data, save, 14)
+	for id in available:
+		if data.plants[id].role != "融合" and result.size() < 8:
+			result.append(id)
+	for id in save.recipes:
+		if available.has(id) and result.size() < 8:
+			result.append(id)
+	return result
+
+func start_endless() -> void:
+	var loadout := endless_deck()
+	if loadout.is_empty():
+		return
+	mode = "endless"
+	endless_wave = 1
+	var seed_value := int(Time.get_unix_time_from_system()) % 100000
+	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play)
+	arena.setup(data.worlds[0].id, battle.grid)
+	selection = ""
+	pace = 1.0
+	modal = ""
+	screen = "battle"
+	audio.play_music("field")
+
+func retry() -> void:
+	if mode == "endless":
+		start_endless()
+	else:
+		start_level()
+
+func leave_battle() -> void:
+	go("title" if mode == "endless" else "map")
 
 func choose(id: String) -> void:
 	selection = "" if selection == id else id
@@ -158,7 +198,11 @@ func resume() -> void:
 	modal = ""
 
 func conclude() -> void:
-	if battle.result == "win":
+	if mode == "endless":
+		endless_wave = mini(battle.waves.waves.size(), battle.waves.index + 1)
+		stars = 0
+		save_ok = save.record_endless(endless_wave)
+	elif battle.result == "win":
 		stars = 1
 		var intact: int = battle.grid.defenses.count(true)
 		if intact >= 3:

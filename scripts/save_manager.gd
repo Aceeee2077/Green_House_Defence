@@ -7,6 +7,7 @@ var config := ConfigFile.new()
 var frontier := 0
 var medals: Dictionary = {}
 var recipes: Array = []
+var endless_best := 0
 var music := 0.64
 var sfx := 0.76
 var fullscreen := false
@@ -25,6 +26,7 @@ func _init(save_path: String = FILE, previous_path: String = "") -> void:
 	frontier = clampi(int(config.get_value("campaign", "frontier", 0)), 0, 14)
 	medals = config.get_value("campaign", "medals", {})
 	recipes = config.get_value("campaign", "recipes", [])
+	endless_best = clampi(int(config.get_value("campaign", "endless_best", 0)), 0, 40)
 	music = clampf(float(config.get_value("sound", "music", 0.64)), 0.0, 1.0)
 	sfx = clampf(float(config.get_value("sound", "sfx", 0.76)), 0.0, 1.0)
 	fullscreen = bool(config.get_value("video", "fullscreen", false))
@@ -37,10 +39,17 @@ func record_win(index: int, stars: int) -> bool:
 	frontier = maxi(frontier, mini(14, index + 1))
 	return persist() == OK
 
+func record_endless(wave: int) -> bool:
+	if wave <= endless_best:
+		return true
+	endless_best = clampi(wave, 0, 40)
+	return persist() == OK
+
 func persist() -> int:
 	config.set_value("campaign", "frontier", frontier)
 	config.set_value("campaign", "medals", medals)
 	config.set_value("campaign", "recipes", recipes)
+	config.set_value("campaign", "endless_best", endless_best)
 	config.set_value("sound", "music", music)
 	config.set_value("sound", "sfx", sfx)
 	config.set_value("video", "fullscreen", fullscreen)

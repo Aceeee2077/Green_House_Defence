@@ -254,8 +254,12 @@ func bar(p: Vector2, width: float, height: float, ratio: float, tint: Color) -> 
 
 func hud(g, b, region: Dictionary, pickup_hint: String) -> void:
 	v.box(Rect2(34,23,1532,79),HUD,HUD_RIM,17,2)
-	v.label(region.name + "    %02d / %02d" % [b.level.world+1,b.level.id%5+1],57,54,15,Color(region.color),true)
-	v.label(b.level.name,56,83,24,PALE,true)
+	if b.level.get("endless", false):
+		v.label("无尽试炼   ·   最佳 %d 波" % v.g.save.endless_best,57,54,15,GOLD,true)
+		v.label("第 %d 波" % (b.waves.index + 1),56,83,24,PALE,true)
+	else:
+		v.label(region.name + "    %02d / %02d" % [b.level.world+1,b.level.id%5+1],57,54,15,Color(region.color),true)
+		v.label(b.level.name,56,83,24,PALE,true)
 	var displayed_wave: int = b.waves.index + 1
 	var suffix: String = "  ·  准备 %d 秒" % ceili(b.waves.clock) if not b.waves.announced else ""
 	v.label("第 %d / %d 波%s" % [displayed_wave,b.waves.waves.size(),suffix],611,55,17,PALE,true)
