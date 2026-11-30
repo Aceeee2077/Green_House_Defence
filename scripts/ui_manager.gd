@@ -107,6 +107,8 @@ func box(rect: Rect2, fill: Color, rim: Color = Color.TRANSPARENT, radius: int =
 	draw_style_box(style, rect)
 
 func label(value: String, x: float, y: float, size: int = 22, tint: Color = WHITE, heavy: bool = false) -> void:
+	if g.save.high_contrast and tint == MUTED:
+		tint = Color("#e4edda")
 	draw_string(bold if heavy else face, Vector2(x,y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
 func middle(value: String, rect: Rect2, size: int = 22, tint: Color = WHITE, heavy: bool = false) -> void:
@@ -440,7 +442,7 @@ func achievements_page() -> void:
 
 func overlay() -> void:
 	draw_rect(SCREEN,Color(0.018,0.068,0.085,0.82))
-	var panel := Rect2(487,178,626,544)
+	var panel := Rect2(487,178,626,572)
 	box(panel,PANEL,EDGE,23,2)
 	small_rule(535, 270, 530)
 	match g.modal:
@@ -463,11 +465,12 @@ func overlay() -> void:
 				button(Rect2(742,y,59,49),"−",g.set_vol.bind(key,-0.1))
 				middle("%d%%" % roundi(value*100),Rect2(813,y,109,49),25,GOLD,true)
 				button(Rect2(931,y,59,49),"+",g.set_vol.bind(key,0.1))
-			button(Rect2(535,452,530,46),"战斗难度   ·   " + g.difficulty_name(),g.cycle_difficulty)
-			button(Rect2(535,504,530,46),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
-			button(Rect2(535,556,530,46),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
-			button(Rect2(535,608,530,46),"自动收集   ·   " + ("已开启" if g.save.auto_collect else "已关闭"),g.toggle_auto_collect)
-			button(Rect2(535,660,530,52),"保存并返回",g.close_settings,true)
+			button(Rect2(535,448,530,40),"战斗难度   ·   " + g.difficulty_name(),g.cycle_difficulty)
+			button(Rect2(535,494,530,40),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
+			button(Rect2(535,540,530,40),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
+			button(Rect2(535,586,530,40),"自动收集   ·   " + ("已开启" if g.save.auto_collect else "已关闭"),g.toggle_auto_collect)
+			button(Rect2(535,632,530,40),"高对比度   ·   " + ("已开启" if g.save.high_contrast else "已关闭"),g.toggle_high_contrast)
+			button(Rect2(535,682,530,44),"保存并返回",g.close_settings,true)
 		"result":
 			var won: bool = g.battle.result == "win"
 			if g.mode == "endless":

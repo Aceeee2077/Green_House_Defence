@@ -138,7 +138,7 @@ func roots(b) -> void:
 				continue
 			var target: Vector2 = Grid.center(other) + Vector2(0,25)
 			var size: int = b.plants.network_size(b, tile)
-			var glow := 0.46 if size >= 3 else 0.24
+			var glow := (0.62 if size >= 3 else 0.30) if v.g.save.high_contrast else (0.46 if size >= 3 else 0.24)
 			var pulse := 0.0 if v.g.save.reduced_motion else sin(b.trail_time * 2.2 + tile.x)*0.06
 			var tint := Color(0.66,0.95,0.62,glow + pulse)
 			v.draw_line(point,target,tint,7 if size >= 3 else 5,true)
@@ -220,8 +220,41 @@ func enemy(b, e: Dictionary) -> void:
 		for n in range(3):
 			var q := anchor + Vector2(sin(phase+n*2)*18, -fposmod(phase*2+n*16,55))
 			v.draw_circle(q,2.9,c,true,-1,true)
+	status_glyphs(e,anchor,big)
 	if e.hp < e.d.hp or e.d.mode == "boss":
 		bar(anchor+Vector2(-24*big,-56*big),48*big,5,e.hp/e.d.hp,Color("#ffab74"))
+
+func status_glyphs(e: Dictionary, anchor: Vector2, big: float) -> void:
+	var x: float = anchor.x - 38.0 * big
+	var y: float = anchor.y - 68.0 * big
+	var any := false
+	for key in ["freeze", "burn", "poison", "slow", "root"]:
+		if not e.effects.has(key):
+			continue
+		any = true
+		match key:
+			"freeze":
+				var ice := Color("#d6f8ff")
+				v.draw_line(Vector2(x-5,y),Vector2(x+5,y),ice,2.0,true)
+				v.draw_line(Vector2(x-2.5,y-4),Vector2(x+2.5,y+4),ice,2.0,true)
+				v.draw_line(Vector2(x-2.5,y+4),Vector2(x+2.5,y-4),ice,2.0,true)
+			"burn":
+				var flame := Color("#ffb066")
+				v.draw_colored_polygon(PackedVector2Array([Vector2(x,y-6),Vector2(x+5,y+2),Vector2(x,y+6),Vector2(x-5,y+2)]),flame)
+			"poison":
+				var toxin := Color("#d9b0ff")
+				v.draw_circle(Vector2(x,y),4,Color(toxin,0.45),true,-1,true)
+				v.draw_circle(Vector2(x+1,y-1),1.7,toxin,true,-1,true)
+			"slow":
+				var slow := Color("#a9e8ff")
+				v.draw_line(Vector2(x-5,y-3),Vector2(x+1,y-3),slow,2.0,true)
+				v.draw_line(Vector2(x-5,y+3),Vector2(x+1,y+3),slow,2.0,true)
+			"root":
+				v.draw_arc(Vector2(x,y),4.5,0,TAU,12,Color("#a7e8a0"),2.0,true)
+		x += 16.0 * big
+	if any:
+		var ring_alpha := 0.30 if v.g.save.high_contrast else 0.14
+		v.draw_arc(anchor+Vector2(0,-68.0*big),46.0*big,0,TAU,20,Color(1,1,1,ring_alpha),1.0,true)
 
 func fog(t: float) -> void:
 	for i in range(12):

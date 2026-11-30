@@ -303,6 +303,9 @@ func toggle_auto_collect() -> void:
 	if battle != null:
 		battle.auto_collect = save.auto_collect
 
+func toggle_high_contrast() -> void:
+	save.high_contrast = not save.high_contrast
+
 func back() -> void:
 	match modal:
 		"settings": close_settings()
