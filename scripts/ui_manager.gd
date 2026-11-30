@@ -291,9 +291,14 @@ func loadout() -> void:
 	button(Rect2(1209,776,304,63),"守卫温室",g.start_level,true,g.deck.size()>0)
 
 func book() -> void:
-	header("温室笔记","战地档案","查看植物的种植条件、脉能技和敌军行为。","返回地图" if g.reference_return=="map" else "返回首页")
+	var blurb := "根系、资源、推车、融合与挑战模式的规则速查。" if g.encyclopedia_mode=="guide" else "查看植物的种植条件、脉能技和敌军行为。"
+	header("温室笔记","战地档案",blurb,"返回地图" if g.reference_return=="map" else "返回首页")
 	button(Rect2(86,240,147,48),"守卫植物",g.set_book.bind("plants"),g.encyclopedia_mode=="plants")
 	button(Rect2(249,240,147,48),"铜铁军团",g.set_book.bind("enemies"),g.encyclopedia_mode=="enemies")
+	button(Rect2(412,240,147,48),"玩法手册",g.set_book.bind("guide"),g.encyclopedia_mode=="guide")
+	if g.encyclopedia_mode == "guide":
+		guide_page()
+		return
 	var group: Dictionary = g.data.get(g.encyclopedia_mode)
 	var index := 0
 	for id in group:
@@ -318,6 +323,33 @@ func book() -> void:
 	else:
 		label("耐久 %d   ·   攻击 %d   ·   移速 %d" % [unit.hp,unit.damage,unit.speed],972,625,22,MUTED)
 		label("行为   " + enemy_behavior(unit.mode),972,672,19,GOLD)
+
+func guide_page() -> void:
+	var entries: Array = [
+		{"icon":"ui_star","title":"根系网络","tint":"#bcf5a0",
+		 "line1":"正交相邻的植物会自动连结，每株相邻提供 +8% 攻击。",
+		 "line2":"两株起缓慢自愈；三株成网每 12 秒产出 1 点脉能。"},
+		{"icon":"sun_dew","title":"光露与脉能","tint":"#ffd280",
+		 "line1":"光露用于种植，随时间与产能植物产生，也可点击拾取。",
+		 "line2":"脉能上限 5 点，用于激发植物专属技能；击杀与根网都会补充。"},
+		{"icon":"tool_cart","title":"推车与印记","tint":"#ffc49c",
+		 "line1":"每条路线有一辆应急推车，可挡下一次突破，只可使用一次。",
+		 "line2":"结算时剩余推车越多，温室印记越高；三枚印记为满星。"},
+		{"icon":"ui_seal","title":"融合工坊","tint":"#b5ffcf",
+		 "line1":"两株已解锁母株可以登记为新种子，融合植物组合双方能力。",
+		 "line2":"登记后可在满足解锁条件的关卡备战栏中装备。"},
+		{"icon":"ui_hourglass","title":"挑战模式","tint":"#bfe0ff",
+		 "line1":"无尽试炼 40 波，每日挑战固定 20 波，成绩分别记录。",
+		 "line2":"难度会影响初始光露与敌军速度、伤害；设置中可开关自动收集。"}
+	]
+	for i in range(entries.size()):
+		var entry: Dictionary = entries[i]
+		var rect := Rect2(86 + (i % 2)*728, 308 + int(i / 2.0)*156, 700, 132)
+		box(rect, PANEL, EDGE, 15)
+		texture(entry.icon, Rect2(rect.position + Vector2(20,26), Vector2(70,70)))
+		label(entry.title, rect.position.x+108, rect.position.y+48, 27, Color(entry.tint), true)
+		label(entry.line1, rect.position.x+110, rect.position.y+86, 17, WHITE)
+		label(entry.line2, rect.position.x+110, rect.position.y+114, 17, MUTED)
 
 func plant_actions(d: Dictionary) -> String:
 	var parts: Array = []

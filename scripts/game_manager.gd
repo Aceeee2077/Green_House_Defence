@@ -116,7 +116,10 @@ func inspect(id: String) -> void:
 
 func set_book(kind: String) -> void:
 	encyclopedia_mode = kind
-	encyclopedia_id = "reed" if kind == "plants" else "skiff"
+	if kind == "plants":
+		encyclopedia_id = "reed"
+	elif kind == "enemies":
+		encyclopedia_id = "skiff"
 
 func switch_world(index: int) -> void:
 	world = index
