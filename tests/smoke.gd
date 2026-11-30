@@ -178,11 +178,13 @@ func run() -> void:
 	await settle()
 	await key(g, KEY_TAB)
 	check(g.view.keyboard_mode and g.view.focus_index == 0, "Tab exposes focus inside the settings dialog")
-	await key(g, KEY_TAB,true)
+	await key(g, KEY_TAB)
+	await key(g, KEY_TAB)
 	await capture("07-settings")
-	await key(g,KEY_TAB,true)
 	await key(g,KEY_ENTER)
 	check(g.save.reduced_motion and g.modal == "settings", "keyboard focus activates reduced motion setting")
+	await key(g,KEY_TAB)
+	await key(g,KEY_TAB)
 	await key(g,KEY_TAB)
 	await key(g,KEY_ENTER)
 	check(g.modal.is_empty() and Progress.new(test_path).reduced_motion, "keyboard saves settings and closes modal")
@@ -267,12 +269,13 @@ func verify_units(data) -> void:
 		b.enemies.spawn(b,"plate",2,805)
 		var e: Dictionary = b.enemies.actors[0]
 		if id in ["heal","bloom"]:
-			b.grid.plots[Vector2i(4,1)] = {"d":data.plants.bark,"tile":Vector2i(4,1),"hp":10.0,"timers":[],"age":0.0,"pulse":0.0,"hit":0.0,"armor":0.0}
+			b.grid.plots[Vector2i(4,1)] = {"d":data.plants.bark,"tile":Vector2i(4,1),"hp":10.0,"timers":[],"age":0.0,"pulse":0.0,"hit":0.0,"armor":0.0,"acid":0.0}
+			b.plants.invalidate()
 		tick(b,3.4)
 		if id in ["glow","sol"]:
 			var expected := 30 if id == "glow" else 38
 			check(b.resources.drops.any(func(item): return item.value == expected), id + " produces")
-		if id not in ["glow","heal","bloom","bark"]:
+		if id not in ["glow","heal","bloom","bark","lumen","choir"]:
 			check(e.hp < e.d.hp, id + " deals damage")
 		if id in ["heal","bloom"]:
 			check(b.grid.plots[Vector2i(4,1)].hp > 10.0, id + " repairs")
@@ -341,6 +344,14 @@ func verify_campaign(data) -> void:
 			deck.append("spike")
 		if index >= 12:
 			deck.append("nova")
+		if index >= 6:
+			deck.append("bramble")
+		if index >= 8:
+			deck.append("lumen")
+		if index >= 14:
+			deck.append("temper")
+		if index >= 16:
+			deck.append("choir")
 		var b = Battle.new(data,stage,deck)
 		for elapsed in range(310):
 			if b.result != "":
@@ -352,7 +363,11 @@ func verify_campaign(data) -> void:
 				b.plants.add(b,"glow",Vector2i(0,2 + (elapsed/4)%3))
 			var priority := [0,1,2,3,4]
 			priority.sort_custom(func(a,z): return pressure(b,a) > pressure(b,z))
-			var primary: String = "twin" if deck.has("twin") and b.resources.sun >= 125 else "reed"
+			var primary: String = "reed"
+			if index >= 14 and b.resources.sun >= 210:
+				primary = "temper"
+			elif deck.has("twin") and b.resources.sun >= 125:
+				primary = "twin"
 			for row in priority:
 				if deck.has("blast") and pressure(b,row) > 9.7:
 					b.plants.add(b,"blast",Vector2i(3,row))
