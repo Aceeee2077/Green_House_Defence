@@ -3,6 +3,10 @@ extends RefCounted
 const Combat = preload("res://scripts/combat_system.gd")
 const Status = preload("res://scripts/status_effect_system.gd")
 var cooldowns: Dictionary = {}
+var size_cache: Dictionary = {}
+
+func invalidate() -> void:
+	size_cache.clear()
 
 func plantable(b, id: String, tile: Vector2i) -> bool:
 	return b.deck.has(id) and b.grid.plantable(tile) and cooldowns.get(id, 0.0) <= 0.0 and b.resources.sun >= b.data.plants[id].cost
@@ -17,6 +21,7 @@ func add(b, id: String, tile: Vector2i) -> bool:
 		timers.append(1.0 if a.type == "produce" else float(d.interval) if a.type == "bomb" else 0.12)
 	b.grid.plots[tile] = {"tile": tile, "d": d, "hp": d.hp, "timers": timers,
 		"age": 0.0, "pulse": 0.3, "hit": 0.0, "armor": 0.0, "acid": 0.0}
+	invalidate()
 	cooldowns[id] = d.cooldown
 	b.resources.sun -= int(d.cost)
 	b.plants_planted += 1
@@ -28,6 +33,7 @@ func shovel(b, tile: Vector2i) -> bool:
 	if not b.grid.plots.has(tile):
 		return false
 	b.grid.plots.erase(tile)
+	invalidate()
 	b.fx(b.grid.center(tile), "scrap", 48)
 	b.sound("plant")
 	return true
@@ -48,6 +54,8 @@ func linked(b, tile: Vector2i) -> int:
 	return count
 
 func network_size(b, tile: Vector2i) -> int:
+	if size_cache.has(tile):
+		return int(size_cache[tile])
 	var seen := {}
 	var stack: Array = [tile]
 	while not stack.is_empty():
@@ -59,6 +67,8 @@ func network_size(b, tile: Vector2i) -> int:
 			var next: Vector2i = current + offset
 			if b.grid.plots.has(next) and not seen.has(next):
 				stack.append(next)
+	for member in seen:
+		size_cache[member] = seen.size()
 	return seen.size()
 
 func root_pulse(b, dt: float) -> void:
@@ -147,6 +157,7 @@ func rally(b, p, radius: float, amount: float) -> bool:
 func explode(b, p: Dictionary, point: Vector2, radius: float, damage: float) -> void:
 	Combat.area(b, point, radius, damage)
 	b.grid.plots.erase(p.tile)
+	invalidate()
 	b.fx(point, "fire", radius)
 	b.sound("blast")
 

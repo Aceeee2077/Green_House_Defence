@@ -43,6 +43,7 @@ static func plant_hit(b, plant: Dictionary, damage: float) -> void:
 	b.fx(b.grid.center(plant.tile), "scrap", 26)
 	if plant.hp <= 0:
 		b.grid.plots.erase(plant.tile)
+		b.plants.invalidate()
 		b.sound("death")
 
 static func area(b, point: Vector2, radius: float, damage: float, status: String = "", effect: String = "gold", extra: String = "") -> bool:
