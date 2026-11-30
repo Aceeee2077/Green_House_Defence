@@ -100,6 +100,13 @@ func ground(b) -> void:
 	if ok and not id in ["boost","shovel"]:
 		shade(p+Vector2(0,29),33,0.28)
 		v.texture(id,Rect2(p-Vector2(44,52),Vector2(88,88)),Color(1,1,1,0.59))
+		var links: int = b.plants.linked(b, hovered)
+		if links > 0:
+			for offset in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+				var other: Vector2i = hovered + offset
+				if b.grid.plots.has(other):
+					v.draw_line(p+Vector2(0,25),Grid.center(other)+Vector2(0,25),Color(0.74,1.0,0.70,0.55),5,true)
+			v.middle("根系连结 %d 株   ·   攻击 +%d%%" % [links,links*8],Rect2(p.x-190,p.y-82,380,26),16,Color("#d6edb1"),true)
 
 func draw_parked_cart(p: Vector2, stocked: bool) -> void:
 	var frames := Rect2(p - Vector2(53,38),Vector2(106,73))

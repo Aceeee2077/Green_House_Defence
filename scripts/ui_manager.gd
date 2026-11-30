@@ -247,6 +247,9 @@ func map_page() -> void:
 		label("%02d / %02d" % [g.world + 1,i + 1],rect.position.x+19,rect.position.y+39,18,GOLD if enabled else MUTED)
 		label(stage.name,rect.position.x+18,rect.position.y+91,29,WHITE if enabled else MUTED,true)
 		var medals: int = g.save.medals.get(index,0)
+		if medals > 0:
+			for star in range(3):
+				texture("ui_star",Rect2(rect.position.x+20+star*25,rect.end.y-64,21,21),Color.WHITE if star < medals else Color("#42635a"))
 		label(("印记  %d / 3" % medals) if medals else "进入备战" if enabled else "上一关通关后开放",rect.position.x+20,rect.end.y-30,17,MINT if enabled else MUTED)
 	button(Rect2(86,730,170,50),"融合工坊",g.open_reference.bind("fusion"))
 	button(Rect2(271,730,170,50),"战地档案",g.open_reference.bind("book"))
@@ -287,7 +290,8 @@ func loadout() -> void:
 		var d: Dictionary = g.data.plants[chosen_id]
 		label(d.name + "   " + d.desc + "  /  脉能：" + d.boost, 227,748,18,WHITE)
 	var sun_bonus: int = [75,0,-40][g.save.difficulty]
-	label("难度 %s   ·   初始光露 %d   ·   %d 波攻势" % [g.difficulty_name(),maxi(50,int(stage.sun)+sun_bonus),stage.waves.size()], 87, 817, 22, GOLD)
+	texture("ui_shield",Rect2(87,791,27,27))
+	label("难度 %s   ·   初始光露 %d   ·   %d 波攻势" % [g.difficulty_name(),maxi(50,int(stage.sun)+sun_bonus),stage.waves.size()], 122, 817, 22, GOLD)
 	button(Rect2(1209,776,304,63),"守卫温室",g.start_level,true,g.deck.size()>0)
 
 func book() -> void:
@@ -490,7 +494,12 @@ func overlay() -> void:
 				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
 			else:
 				label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
-				label("温室印记   %d / 3" % g.stars if won else "调整阵容，再试一次",535,331,27,GOLD,true)
+				if won:
+					label("温室印记",535,331,27,GOLD,true)
+					for star in range(3):
+						texture("ui_star",Rect2(700+star*56,302,47,47),Color.WHITE if star < g.stars else Color("#3d5a52"))
+				else:
+					label("调整阵容，再试一次",535,331,27,GOLD,true)
 				label("%s   ·   击退 %d 个敌人" % [g.battle.level.name,g.battle.kills],535,379,20,MUTED)
 				label("本局统计   种植 %d   ·   光露 %d   ·   脉能 %d" % [g.battle.plants_planted,g.battle.sun_collected,g.battle.energy_collected],535,405,17,MUTED)
 				if won:
