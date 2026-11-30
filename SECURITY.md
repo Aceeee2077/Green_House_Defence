@@ -11,7 +11,7 @@
 ## 报告漏洞
 
 请**不要**通过公开 Issue 报告安全问题。请使用 GitHub 的
-[私密漏洞报告](https://github.com/Aceeee2077/PVZ2/security/advisories/new)
+[私密漏洞报告](https://github.com/Aceeee2077/Green_House_Defence/security/advisories/new)
 功能，或通过维护者 GitHub 主页所载联系方式私下联系。
 
 请在报告中包含：

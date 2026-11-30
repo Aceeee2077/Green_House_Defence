@@ -36,6 +36,7 @@ var message_time := 0.0
 var speed_scale := 1.0
 var damage_scale := 1.0
 var auto_collect := false
+var root_clock := 12.0
 
 const SCALES := [
 	{"speed": 0.90, "damage": 0.80, "sun": 75},
@@ -55,7 +56,7 @@ func _init(catalog, stage: Dictionary, loadout: Array, play_sound: Callable = Ca
 	resources = Resources.new(maxi(50, int(stage.sun) + int(scale.sun)))
 	audio = play_sound
 	rng.seed = int(stage.id) * 811 + 361
-	notice("布置防线，准备迎战")
+	notice("布置防线 · 相邻植株会连成根系")
 
 func notice(line: String) -> void:
 	message = line

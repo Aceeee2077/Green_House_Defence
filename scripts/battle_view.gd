@@ -28,6 +28,7 @@ func draw_field(g) -> void:
 	if not g.save.reduced_motion:
 		ambient(g.ui_time, b.level.world)
 	ground(b)
+	roots(b)
 	for row in range(Grid.ROWS):
 		for col in range(Grid.COLS):
 			var tile := Vector2i(col,row)
@@ -120,6 +121,23 @@ func shade(p: Vector2, size: float, alpha: float = 0.46) -> void:
 	v.draw_set_transform(p,0,Vector2(1,0.32))
 	v.draw_circle(Vector2.ZERO,size,Color(0.05,0.13,0.15,alpha),true,-1,true)
 	v.draw_set_transform(Vector2.ZERO)
+
+func roots(b) -> void:
+	for tile in b.grid.plots:
+		var point: Vector2 = Grid.center(tile) + Vector2(0,25)
+		for offset in [Vector2i(1,0), Vector2i(0,1)]:
+			var other: Vector2i = tile + offset
+			if not b.grid.plots.has(other):
+				continue
+			var target: Vector2 = Grid.center(other) + Vector2(0,25)
+			var size: int = b.plants.network_size(b, tile)
+			var glow := 0.46 if size >= 3 else 0.24
+			var pulse := 0.0 if v.g.save.reduced_motion else sin(b.trail_time * 2.2 + tile.x)*0.06
+			var tint := Color(0.66,0.95,0.62,glow + pulse)
+			v.draw_line(point,target,tint,7 if size >= 3 else 5,true)
+			v.draw_circle(point,3.0,Color(0.82,1.0,0.74,0.52),true,-1,true)
+			if size >= 3:
+				v.draw_circle(target,2.2,Color(0.88,1.0,0.78,0.35),true,-1,true)
 
 func plant(p: Dictionary, world: int) -> void:
 	var point := Grid.center(p.tile)
@@ -304,7 +322,7 @@ func hud(g, b, region: Dictionary, pickup_hint: String) -> void:
 	v.button(Rect2(1291,117,244,52),"铲子  [F]",g.choose.bind("shovel"),g.selection=="shovel",true,"tool_shovel")
 	v.button(Rect2(1291,183,244,52),"激发脉能  [E]",g.choose.bind("boost"),g.selection=="boost",true,"tool_pulse")
 	v.box(Rect2(34,811,1532,60),HUD,HUD_RIM,15)
-	var hint: String = b.level.brief
+	var hint: String = b.level.brief + "   ·   相邻植株连成根系：每株攻击 +8%，三株成网周期产出脉能。"
 	if g.selection == "boost":
 		hint = "点击场上的植物激发专属能力。击败敌人后拾取绿色脉能。"
 	elif g.selection == "shovel":
@@ -319,7 +337,10 @@ func hud(g, b, region: Dictionary, pickup_hint: String) -> void:
 	if not pickup_hint.is_empty():
 		hint = pickup_hint
 	v.label(hint,56,849,18,PALE)
-	v.label("自动收集中" if b.auto_collect else "点取光露   ·   右键取消选择",1248,849,16,MINT)
+	var root_tip := "根系 +8%/株   ·   3 株成网产能"
+	if b.auto_collect:
+		root_tip += "   ·   自动收集"
+	v.label(root_tip,1180,849,15,MINT)
 	if b.message_time > 0 and not b.message.is_empty():
 		var area := Rect2(569,244,462,52)
 		v.box(area,Color(0.06,0.17,0.20,0.93),Color(region.color),12)

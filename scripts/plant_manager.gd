@@ -40,6 +40,42 @@ func targets(b, row: int, x: float, span: float, visible_only: bool) -> Array:
 	result.sort_custom(func(a, z): return a.x < z.x)
 	return result
 
+func linked(b, tile: Vector2i) -> int:
+	var count := 0
+	for offset in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
+		if b.grid.plots.has(tile + offset):
+			count += 1
+	return count
+
+func network_size(b, tile: Vector2i) -> int:
+	var seen := {}
+	var stack: Array = [tile]
+	while not stack.is_empty():
+		var current: Vector2i = stack.pop_back()
+		if seen.has(current) or not b.grid.plots.has(current):
+			continue
+		seen[current] = true
+		for offset in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
+			var next: Vector2i = current + offset
+			if b.grid.plots.has(next) and not seen.has(next):
+				stack.append(next)
+	return seen.size()
+
+func root_pulse(b, dt: float) -> void:
+	b.root_clock -= dt
+	if b.root_clock > 0.0:
+		return
+	b.root_clock += 12.0
+	if b.resources.energy >= 5:
+		return
+	for tile in b.grid.plots:
+		if network_size(b, tile) >= 3:
+			b.resources.energy += 1
+			b.fx(b.grid.center(tile), "heal", 48)
+			b.sound("collect")
+			b.notice("根系共鸣 · 脉能 +1")
+			return
+
 func step(b, dt: float) -> void:
 	for id in cooldowns:
 		cooldowns[id] = maxf(0, cooldowns[id] - dt)
@@ -49,6 +85,8 @@ func step(b, dt: float) -> void:
 		p.hit = maxf(0, p.hit - dt)
 		p.armor = maxf(0, p.armor - dt)
 		p.acid = maxf(0, p.acid - dt)
+		if p.hp < p.d.hp and linked(b, p.tile) >= 2:
+			p.hp = minf(p.d.hp, p.hp + 2.5 * dt)
 		for n in range(p.d.actions.size()):
 			p.timers[n] -= dt
 			if p.timers[n] <= 0:
@@ -58,10 +96,11 @@ func step(b, dt: float) -> void:
 					p.pulse = 0.23
 				else:
 					p.timers[n] = 0.13
+	root_pulse(b, dt)
 
 func act(b, p: Dictionary, a: Dictionary) -> bool:
 	var point: Vector2 = b.grid.center(p.tile)
-	var damage: float = p.d.damage
+	var damage: float = p.d.damage * (1.0 + 0.08 * linked(b, p.tile))
 	var effect: String = a.get("status", "")
 	match a.type:
 		"shot":

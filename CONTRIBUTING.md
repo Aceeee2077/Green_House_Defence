@@ -9,8 +9,8 @@
 - Windows 10/11 x64 是主要目标平台，其他平台未验证。
 
 ```powershell
-git clone https://github.com/Aceeee2077/PVZ2.git
-cd PVZ2
+git clone https://github.com/Aceeee2077/Green_House_Defence.git
+cd Green_House_Defence
 godot --headless --editor --path . --import --quit
 python tools/make_assets.py        # 可选：重建 SVG / WAV
 python tools/make_terrain.py       # 可选：重建地形瓦片（需要 Pillow）
