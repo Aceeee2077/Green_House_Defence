@@ -166,6 +166,49 @@ def terrain_art():
         defs = '<linearGradient id="panel" x2=".24" y2="1"><stop stop-color="#ffffff" stop-opacity=".1"/><stop offset="1" stop-color="#172e34" stop-opacity=".14"/></linearGradient>'
         save_svg("terrain/" + key,1600,900,scene,defs)
 
+def star_path(cx, cy, outer, inner, points=5, rotation=-90.0):
+    coords = []
+    for index in range(points * 2):
+        radius = outer if index % 2 == 0 else inner
+        angle = math.radians(rotation + index * 180.0 / points)
+        coords.append(f"{cx + radius * math.cos(angle):.2f} {cy + radius * math.sin(angle):.2f}")
+    return "M" + "L".join(coords) + "Z"
+
+def ui_art():
+    deep, gold, cream = "#183d3c", "#ffd47b", "#fff6cb"
+    defs = gradient("gold", "#ffeaa8", "#efa93f") + gradient("seal", "#cfeaa6", "#5da982")
+    star = path(star_path(48, 50, 37, 15.5), "url(#gold)", "#6a4c1f", 2.8)
+    sparkle = path("M48 6l3.4 9.6 9.6 3.4-9.6 3.4L48 32l-3.4-9.6L35 19l9.6-3.4Z", cream, "#6a4c1f", 1.4)
+    save_svg("ui/star", 96, 96, star + sparkle, defs)
+
+    wreath = (path("M29 78Q12 58 20 33", "none", "#5da982", 5)
+              + path("M67 78Q84 58 76 33", "none", "#5da982", 5))
+    leaves = ""
+    for side in (-1, 1):
+        for index in range(4):
+            x = 48 + side * (17 + index * 2.0)
+            y = 66 - index * 9.0
+            angle = side * (34 - index * 5)
+            rot = rotated(path("M0 0q-8-10 0-17 9 7 5 17Z", "url(#seal)", "#3d6e57", 1.5), angle, x, y)
+            leaves += rot
+    save_svg("ui/seal", 96, 96, wreath + leaves + path(star_path(48, 48, 17, 7.5), "url(#gold)", "#6a4c1f", 2), defs)
+
+    glass = path("M28 12h40v11l-14 25 14 25v11H28V73l14-25-14-25Z", "#9fe0d2", "#2c5b55", 2.6)
+    sand = path("M35 22h26l-9 16h-8Z", gold, "#6a4c1f", 1.4) + path("M35 74h26L48 58Z", gold, "#6a4c1f", 1.4)
+    save_svg("ui/hourglass", 96, 96, glass + sand + path("M28 12h40M28 84h40", "none", deep, 4), defs)
+
+    cal = (f'<rect x="14" y="20" width="68" height="62" rx="9" fill="url(#seal)" stroke="#2c5b55" stroke-width="2.6"/>'
+           f'<rect x="14" y="20" width="68" height="16" rx="8" fill="#3f7a63"/>'
+           + path("M30 12v16m36-16v16", "none", cream, 4)
+           + path("M31 52l10 11 22-24", "none", cream, 5.5)
+           + ellipse(70, 38, 3, 3, cream))
+    save_svg("ui/calendar", 96, 96, cal, defs)
+
+    shield = (path("M48 8l31 11v27q0 26-31 41Q17 72 17 46V19Z", "url(#seal)", "#2c5b55", 2.8)
+              + path("M31 44l11 12 23-25", "none", cream, 5.5)
+              + path("M48 8l31 11v27", "none", "#a9d877", 2))
+    save_svg("ui/shield", 96, 96, shield, defs)
+
 def wav_file(name, seconds, synth):
     rate = 22050
     frames = array("h")
@@ -224,5 +267,6 @@ def soundtrack():
 if __name__ == "__main__":
     plant_art()
     enemy_art()
+    ui_art()
     terrain_art()
     soundtrack()

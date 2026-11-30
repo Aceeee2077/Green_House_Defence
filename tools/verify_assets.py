@@ -28,6 +28,7 @@ AUDIO = {"menu", "field", "plant", "collect", "fire", "hit", "death", "blast", "
 TOOL_ICONS = {"shovel", "pulse", "cart", "cart_dock"}
 PICKUPS = {"sun_dew", "pulse_bean"}
 FIXTURES = {"barrier", "root", "coil"}
+UI_ICONS = {"star", "seal", "hourglass", "calendar", "shield"}
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -184,6 +185,8 @@ def check_shared_assets() -> None:
         check_svg(f"pickups/{item}.svg")
     for fixture in FIXTURES:
         check_svg(f"terrain/props/{fixture}.svg")
+    for icon in UI_ICONS:
+        check_svg(f"ui/{icon}.svg")
     for audio in AUDIO:
         require_asset(f"audio/{audio}.wav")
     for license_file in ("Godot-LICENSE.txt", "Godot-COPYRIGHT.txt"):
