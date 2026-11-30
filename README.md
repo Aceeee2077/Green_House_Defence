@@ -1,12 +1,31 @@
 # 温室防线 · Greenhouse Defense
 
+**一款完全原创美术的离线单机塔防游戏，使用 Godot 4.5 构建。**
+
+An offline tower-defense game with an entirely hand-built, procedurally generated art pipeline. Plant botanical guardians, collect dew and pulse energy, fuse new species, and hold five lanes against the copper-and-iron legion.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-7ac47a.svg)](LICENSE)
+[![Godot 4.5](https://img.shields.io/badge/Godot-4.5.2-478cbf.svg)](https://godotengine.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-4f7cac.svg)](#启动)
+[![Language](https://img.shields.io/badge/UI-%E4%B8%AD%E6%96%87-e0a458.svg)](#内容)
+
+![主菜单](docs/screenshots/01-title.png)
+
+## 简介
+
 《温室防线》是一款中文离线塔防游戏。玩家在五条防线上部署植物、收集光露和脉能，并用融合种子对抗遗迹里的铜铁军团。
+
+- **零外部素材**：15 种基础植物、6 种融合植物、10 种敌人、三套地形瓦片、两首循环配乐与 11 个音效，全部由仓库内的 Python 脚本程序化绘制 / 合成，矢量源与生成器一并开源。
+- **完整战役**：3 个世界、15 关，含教学、隐匿敌人、迷雾、固定阻塞地形、换位铁轨、脉冲机关和收官 Boss。
+- **融合系统**：用两株已解锁母株登记新种子，融合植物拥有组合技能。
+- **脉能技**：21 株植物各自拥有主动技能。
+- **离线可玩**：场景、音频与数据全部嵌入 EXE，无需安装 Godot 或 Python。
 
 ## 启动
 
-- **玩家** · 解压 `build/GreenhouseDefense-Windows-x64.zip` 后双击 `GreenhouseDefense.exe`。支持 Windows 10/11 x64。场景、音频与数据均嵌入 EXE，运行时无需安装 Godot 或 Python。
+- **玩家** · 解压 `build/GreenhouseDefense-Windows-x64.zip` 后双击 `GreenhouseDefense.exe`。支持 Windows 10/11 x64。
 - **开发** · 使用官方 [Godot 4.5.2 标准版](https://godotengine.org/download/archive/4.5.2-stable/) 导入 `project.godot`，等待资源导入后按 **F5**。
-- **存档** · 关卡印记、解锁进度、融合配方与设置写入 `user://campaign.cfg`。默认 Windows 目录为 `%APPDATA%\Godot\app_userdata\温室防线\`。初次启动会读取并迁移旧版《苔光防线》的存档，原存档可继续用于旧版。
+- **存档** · 关卡印记、解锁进度、融合配方与设置写入 `user://campaign.cfg`。默认 Windows 目录为 `%APPDATA%\Godot\app_userdata\温室防线\`。初次启动会读取并迁移旧版《苔光防线》的存档。
 
 ## 开始防守
 
@@ -32,6 +51,10 @@
 - 设置中可减少界面动效。原画、工具、掉落物配色及主要交互状态见 [UI 设计](docs/UI-DESIGN.md)。
 - 原创美术制作方式、生成提示词及引擎授权见 [原始素材与授权](docs/ORIGINALITY.md)。
 
+| 战斗 | 备战与地图 |
+|---|---|
+| ![战斗](docs/screenshots/03-fight.png) | ![地图](docs/screenshots/09-yard.png) |
+
 ## 工程
 
 | 路径 | 职责 |
@@ -53,7 +76,7 @@
 - **敌人** · 在 `data/enemies.json` 配置属性并关联行为 `mode`，行为入口在 `enemy_manager.gd`。
 - **关卡** · `data/campaign.json` 的每关依次为名称、战术提示、波次、初始光露、阻塞坐标。波次用 `|` 分隔。出怪 token 如 `a2` 表示配置表中的第一个敌人从第 3 行进入。阻塞坐标用零起始的 `[行, 列]`。
 - **融合** · `data/fusions.json` 的 `a`、`b` 为母株 ID，`id` 为已在植物表定义的融合产物。与普通植物一样可配置动作。
-- **换图** · 角色通过 ID 查找 `assets/plants/<id>.svg` 或 `assets/enemies/<id>.svg`。保留 128×128 角色画布、脚底锚点与透明背景可直接替换。若改用 PNG 或分帧图集，更新 `ui_manager.gd` 的加载路径及 `battle_view.gd` 的相应绘制方法。远景与地图概览用 `assets/terrain/<world>.png`，可种植的地面用 `assets/terrain/tiles/<world>.png`，布景和机关在 `assets/terrain/props/`。
+- **换图** · 角色通过 ID 查找 `assets/plants/<id>.svg` 或 `assets/enemies/<id>.svg`。保留 128×128 角色画布、脚底锚点与透明背景可直接替换。远景与地图概览用 `assets/terrain/<world>.png`，可种植的地面用 `assets/terrain/tiles/<world>.png`，布景和机关在 `assets/terrain/props/`。
 - **扩展模式** · `Battle.new(catalog, stage, deck, play_sound)` 接收独立关卡规则、阵容和音频回调。关卡编辑器可以生成和预览同一数据对象。
 
 ### 本地测试和发布
@@ -70,4 +93,8 @@ godot --headless --path . --export-release "Windows Desktop" "build/GreenhouseDe
 
 可以用 Python 3.10+ 运行 `python tools/make_assets.py` 重建矢量角色、音效和配乐。具有 Pillow 的 Python 环境可运行 `python tools/make_terrain.py` 重建战场瓦片。所有已生成的资源随工程交付。发布文件应随附 `licenses/Godot-LICENSE.txt`、`licenses/Godot-COPYRIGHT.txt` 与资源来源说明。
 
-[测试结果与当前范围](docs/QA.md) · [参考项目评估](docs/REFERENCE-REVIEW.md)
+## 参与贡献
+
+欢迎提交 Issue 与 Pull Request。开始前请阅读 [贡献指南](CONTRIBUTING.md) 与 [架构说明](docs/ARCHITECTURE.md)。本项目采用 [MIT 许可证](LICENSE)。
+
+[测试结果与当前范围](docs/QA.md) · [参考项目评估](docs/REFERENCE-REVIEW.md) · [路线图](docs/ROADMAP.md)
