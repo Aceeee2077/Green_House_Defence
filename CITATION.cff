@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "如果引用本作，请使用以下元数据。If you reference this game, cite it with this metadata."
+title: "温室防线 · Green House Defence"
+type: software
+authors:
+  - name: "Aceeee2077"
+version: 1.2.0
+date-released: 2026-11-30
+license: MIT
+repository-code: "https://github.com/Aceeee2077/Green_House_Defence"
+url: "https://github.com/Aceeee2077/Green_House_Defence"
+keywords:
+  - tower defense
+  - godot
+  - gdscript
+  - offline game
+  - procedural art
+abstract: >-
+  一款离线单机塔防游戏。以五条防线为基础，加入相邻植物连成根系、
+  共享攻击加成与脉能产出的原创机制；全部角色、地形、图标与音频
+  由仓库内的 Python 生成器产出。
