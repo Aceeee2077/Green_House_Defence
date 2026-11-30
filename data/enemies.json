@@ -12,5 +12,6 @@
 {"id":"corroder","name":"蚀甲蚁","desc":"喷吐酸液，使植物短时承受更多伤害。","hp":165,"speed":30,"damage":20,"interval":1.35,"mode":"corrode","color":"#a8d46b"},
 {"id":"moth","name":"织巢蛾","desc":"为附近铜铁单位修复装甲，自身不攻击。","hp":150,"speed":24,"damage":30,"interval":2.4,"mode":"heal","color":"#f0c2e8"},
 {"id":"splitter","name":"裂壳蟹","desc":"外壳碎裂后分裂出两只壳屑。","hp":260,"speed":19,"damage":34,"interval":1.4,"mode":"split","color":"#d7a17b"},
-{"id":"shard","name":"壳屑","desc":"分裂产生的小型残骸，速度很快。","hp":60,"speed":52,"damage":16,"interval":0.8,"mode":"walk","color":"#e0b58a"}
+{"id":"shard","name":"壳屑","desc":"分裂产生的小型残骸，速度很快。","hp":60,"speed":52,"damage":16,"interval":0.8,"mode":"walk","color":"#e0b58a"},
+{"id":"frostlord","name":"霜冠守望","desc":"极夜温室的看守者，召唤冰屑并从三路轰击防线。","hp":3100,"speed":12,"damage":88,"interval":2,"mode":"boss","color":"#bfe8ff"}
 ]

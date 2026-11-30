@@ -143,6 +143,7 @@ ENEMY_SHAPES = {
     "moth": ("M20 76l8-26 17-12 8-19 14 13 20-9 11 22 8 26-22 17-42 3Z","M67 38q-4-24 22-26l16 8 4 20"),
     "splitter": ("M18 81l7-31 20-18 30 5 21 22 3 31-24 16-39-3Z","M58 34l10-16 18 7 5 14"),
     "shard": ("M32 78l4-22 16-12 18 4 14 16-2 18-18 10-25-3Z","M50 40l6-14 14 5 4 12"),
+    "frostlord": ("M14 88l10-46 20-12 0-18 16 9 8-20 13 22 20-14 3 21 16 14 3 43-27 18-49 2Z","M28 48l-16-20 18-12 18 15m46 4 20-23 16 13-12 26"),
 }
 
 def enemy_art():
@@ -249,6 +250,24 @@ def ui_art():
               + path("M48 8l31 11v27", "none", "#a9d877", 2))
     save_svg("ui/shield", 96, 96, shield, defs)
 
+def prop_art():
+    defs = (gradient("ice", "#e4f8ff", "#4d7e96")
+            + gradient("stone", "#c2dbe4", "#4a6271")
+            + gradient("snow", "#ffffff", "#b7d3de"))
+    pot = path("M30 98h122l-13 40H43Z", "url(#stone)", "#2c4654", 2.4)
+    dome = ('<path d="M36 98Q36 40 91 24q55 16 55 74Z" fill="url(#ice)" fill-opacity=".62" '
+            'stroke="#2c4654" stroke-width="2.4"/>')
+    trunk = path("M91 90V52m0 18-14-12m14 8 13-15", "none", "#eafcff", 3.2)
+    snowcap = path("M52 98q12-16 39-16t39 16Z", "url(#snow)", "none")
+    icicles = "".join(path(f"M{x} 98l4 12 5-12Z", "#dff6fd", "#7fa8b8", 1) for x in (52, 68, 112, 128))
+    save_svg("terrain/props/rime", 182, 146, pot + trunk + dome + snowcap + icicles, defs)
+
+    mound = ellipse(91, 116, 72, 22, "url(#snow)", "#7fa8b8", 1.6)
+    shards = "".join(path(d, "url(#ice)", "#2c4654", 2.1) for d in [
+        "M56 116l10-42 12 42Z", "M82 118l13-54 14 54Z", "M108 116l10-36 12 36Z"])
+    veins = path("M84 108l8-30m8 22 7-24", "none", "#f2fdff", 1.6)
+    save_svg("terrain/props/rime_low", 182, 146, mound + shards + veins, defs)
+
 def wav_file(name, seconds, synth):
     rate = 22050
     frames = array("h")
@@ -308,5 +327,6 @@ if __name__ == "__main__":
     plant_art()
     enemy_art()
     ui_art()
+    prop_art()
     terrain_art()
     soundtrack()

@@ -12,8 +12,8 @@ const HUD := Color("#163631")
 const HUD_RIM := Color("#6a8975")
 const ENERGY := Color("#b5ffcf")
 const WARNING := Color("#ffc49c")
-const SOIL := [Color("#4d4d40"), Color("#504658"), Color("#554c46")]
-const TILTH := [Color("#a19c69"), Color("#a28aa1"), Color("#a28a70")]
+const SOIL := [Color("#4d4d40"), Color("#504658"), Color("#554c46"), Color("#3d4a56")]
+const TILTH := [Color("#a19c69"), Color("#a28aa1"), Color("#a28a70"), Color("#a7c3cf")]
 const PALETTE := {"mint":Color("#bcf5a0"),"gold":Color("#ffd06e"),"ice":Color("#a4eeff"),
 	"fire":Color("#ff9c57"),"violet":Color("#d2a4ff"),"scrap":Color("#f3cbb0"),"heal":Color("#a6ffcd")}
 
@@ -64,7 +64,7 @@ func draw_field(g) -> void:
 func ambient(t: float, region: int) -> void:
 	for i in range(30):
 		var point := Vector2(fposmod(137.11*i + sin(t*0.8+i)*41,1600), fposmod(i*59.3-t*(5+i%5),900))
-		var tint: Color = [Color("#e9f59c"),Color("#b9a8ff"),Color("#ffb677")][region]
+		var tint: Color = [Color("#e9f59c"),Color("#b9a8ff"),Color("#ffb677"),Color("#bfe8ff")][region]
 		v.draw_circle(point,1.7+i%3,Color(tint,0.16+sin(t*1.7+i)*0.12),true,-1,true)
 
 func ground(b) -> void:

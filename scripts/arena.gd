@@ -17,6 +17,11 @@ const VERGES := {
 		[Vector2(85,267), 1.22, false], [Vector2(1525,270), 1.24, true],
 		[Vector2(45,563), 0.78, false], [Vector2(1547,600), 0.90, true],
 		[Vector2(69,803), 1.10, false], [Vector2(1530,795), 1.12, true]
+	],
+	"rime": [
+		[Vector2(80,268), 1.01, false], [Vector2(1532,266), 1.03, true],
+		[Vector2(52,560), 0.76, true], [Vector2(1550,602), 0.84, false],
+		[Vector2(64,800), 1.06, false], [Vector2(1536,798), 1.09, true]
 	]
 }
 var world := ""
