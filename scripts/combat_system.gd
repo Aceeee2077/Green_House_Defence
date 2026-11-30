@@ -27,6 +27,10 @@ static func enemy_hit(b, e: Dictionary, damage: float, status: String = "", dire
 		b.sound("death")
 		if b.kills == 2 or b.kills % 6 == 0 or e.d.mode == "boss":
 			b.resources.drop(point, 1, "energy")
+		if e.d.mode == "split":
+			for offset in [-14.0, 16.0]:
+				b.enemies.spawn(b, "shard", e.row, e.x + offset)
+			b.fx(point, "scrap", 74)
 
 static func plant_hit(b, plant: Dictionary, damage: float) -> void:
 	if plant.hp <= 0:
