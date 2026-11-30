@@ -282,7 +282,8 @@ func loadout() -> void:
 	if not chosen_id.is_empty():
 		var d: Dictionary = g.data.plants[chosen_id]
 		label(d.name + "   " + d.desc + "  /  脉能：" + d.boost, 227,748,18,WHITE)
-	label("初始光露 %d  ·  %d 波攻势" % [stage.sun,stage.waves.size()], 87, 817, 22, GOLD)
+	var sun_bonus: int = [75,0,-40][g.save.difficulty]
+	label("难度 %s   ·   初始光露 %d   ·   %d 波攻势" % [g.difficulty_name(),maxi(50,int(stage.sun)+sun_bonus),stage.waves.size()], 87, 817, 22, GOLD)
 	button(Rect2(1209,776,304,63),"守卫温室",g.start_level,true,g.deck.size()>0)
 
 func book() -> void:
@@ -380,9 +381,10 @@ func overlay() -> void:
 				button(Rect2(742,y,59,49),"−",g.set_vol.bind(key,-0.1))
 				middle("%d%%" % roundi(value*100),Rect2(813,y,109,49),25,GOLD,true)
 				button(Rect2(931,y,59,49),"+",g.set_vol.bind(key,0.1))
-			button(Rect2(535,466,530,52),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
-			button(Rect2(535,533,530,52),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
-			button(Rect2(535,610,530,59),"保存并返回",g.close_settings,true)
+			button(Rect2(535,466,530,52),"战斗难度   ·   " + g.difficulty_name(),g.cycle_difficulty)
+			button(Rect2(535,520,530,52),"显示模式   ·   " + ("全屏" if g.save.fullscreen else "窗口"),g.toggle_fullscreen)
+			button(Rect2(535,574,530,52),"减少界面动效   ·   " + ("已开启" if g.save.reduced_motion else "已关闭"),g.toggle_reduced_motion)
+			button(Rect2(535,632,530,56),"保存并返回",g.close_settings,true)
 		"result":
 			var won: bool = g.battle.result == "win"
 			if g.mode == "endless":

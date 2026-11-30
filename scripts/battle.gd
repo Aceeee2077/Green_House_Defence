@@ -33,14 +33,25 @@ var rail_time := 7.0
 var trap_time := 8.0
 var message := ""
 var message_time := 0.0
+var speed_scale := 1.0
+var damage_scale := 1.0
 
-func _init(catalog, stage: Dictionary, loadout: Array, play_sound: Callable = Callable()) -> void:
+const SCALES := [
+	{"speed": 0.90, "damage": 0.80, "sun": 75},
+	{"speed": 1.00, "damage": 1.00, "sun": 0},
+	{"speed": 1.08, "damage": 1.25, "sun": -40},
+]
+
+func _init(catalog, stage: Dictionary, loadout: Array, play_sound: Callable = Callable(), tier: int = 1) -> void:
 	data = catalog
 	level = stage
 	deck = loadout.duplicate()
 	grid = Grid.new(stage)
 	waves = Waves.new(stage.waves)
-	resources = Resources.new(stage.sun)
+	var scale: Dictionary = SCALES[clampi(tier, 0, 2)]
+	speed_scale = float(scale.speed)
+	damage_scale = float(scale.damage)
+	resources = Resources.new(maxi(50, int(stage.sun) + int(scale.sun)))
 	audio = play_sound
 	rng.seed = int(stage.id) * 811 + 361
 	notice("布置防线，准备迎战")

@@ -66,7 +66,7 @@ func special(b, e: Dictionary, dt: float) -> void:
 			for p in b.grid.plots.values():
 				var dx: float = e.x - b.grid.center(p.tile).x
 				if absi(p.tile.y - e.row) <= 1 and dx >= 0 and dx < 285:
-					Combat.plant_hit(b, p, e.d.damage * 0.75)
+					Combat.plant_hit(b, p, e.d.damage * 0.75 * b.damage_scale)
 			b.fx(Combat.enemy_pos(b, e), "fire", 170)
 
 func step(b, dt: float) -> void:
@@ -116,18 +116,18 @@ func step(b, dt: float) -> void:
 				if e.d.mode == "smash":
 					for other in b.grid.plots.values():
 						if other != p and b.grid.center(other.tile).distance_to(b.grid.center(p.tile)) <= 125:
-							Combat.plant_hit(b, other, e.d.damage * 0.55)
+							Combat.plant_hit(b, other, e.d.damage * 0.55 * b.damage_scale)
 					b.fx(b.grid.center(p.tile), "fire", 95)
 				if e.d.mode == "corrode":
 					p.acid = 4.0
 					b.fx(b.grid.center(p.tile), "violet", 34)
-				Combat.plant_hit(b, p, e.d.damage)
+				Combat.plant_hit(b, p, e.d.damage * b.damage_scale)
 			continue
 		if e.x < 1050 or not target(b, e, 145.0).is_empty():
 			e.revealed = true
 		e.moving = pace > 0.0
 		var frenzy := 1.85 if e.d.mode == "boss" and e.hp < e.d.hp * 0.42 else 1.0
-		e.x -= e.d.speed * pace * frenzy * dt
+		e.x -= e.d.speed * pace * frenzy * dt * b.speed_scale
 		if e.x <= b.grid.EXIT:
 			if b.grid.defenses[e.row]:
 				b.grid.defenses[e.row] = false

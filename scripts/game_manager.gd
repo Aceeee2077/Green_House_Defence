@@ -6,6 +6,7 @@ const Fusion = preload("res://scripts/fusion_system.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Endless = preload("res://scripts/endless_mode.gd")
 const Achievements = preload("res://scripts/achievement_system.gd")
+const DIFFICULTY_NAMES := ["芽苗", "标准", "钢甲"]
 const Presentation = preload("res://scripts/ui_manager.gd")
 const Sound = preload("res://scripts/audio_manager.gd")
 const Arena = preload("res://arena.tscn")
@@ -145,7 +146,7 @@ func start_level() -> void:
 		return
 	mode = "campaign"
 	new_achievements = []
-	battle = Battle.new(data, data.levels[level], deck, audio.play)
+	battle = Battle.new(data, data.levels[level], deck, audio.play, save.difficulty)
 	arena.setup(data.worlds[battle.level.world].id, battle.grid)
 	selection = ""
 	pace = 1.0
@@ -172,7 +173,7 @@ func start_endless() -> void:
 	endless_wave = 1
 	new_achievements = []
 	var seed_value := int(Time.get_unix_time_from_system()) % 100000
-	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play)
+	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play, save.difficulty)
 	arena.setup(data.worlds[0].id, battle.grid)
 	selection = ""
 	pace = 1.0
@@ -254,6 +255,12 @@ func toggle_fullscreen() -> void:
 
 func toggle_reduced_motion() -> void:
 	save.reduced_motion = not save.reduced_motion
+
+func difficulty_name() -> String:
+	return DIFFICULTY_NAMES[save.difficulty]
+
+func cycle_difficulty() -> void:
+	save.difficulty = (save.difficulty + 1) % DIFFICULTY_NAMES.size()
 
 func back() -> void:
 	match modal:
