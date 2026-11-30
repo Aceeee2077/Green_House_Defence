@@ -157,7 +157,7 @@ func start_level() -> void:
 	pace = 1.0
 	modal = ""
 	screen = "battle"
-	audio.play_music("field")
+	audio.play_music("frost" if battle.level.world == 3 else "field")
 
 func endless_deck() -> Array:
 	var result: Array = []

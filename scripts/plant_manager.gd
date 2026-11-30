@@ -72,7 +72,7 @@ func root_pulse(b, dt: float) -> void:
 		if network_size(b, tile) >= 3:
 			b.resources.energy += 1
 			b.fx(b.grid.center(tile), "heal", 48)
-			b.sound("collect")
+			b.sound("link")
 			b.notice("根系共鸣 · 脉能 +1")
 			return
 

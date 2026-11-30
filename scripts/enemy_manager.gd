@@ -15,7 +15,7 @@ func spawn(b, id: String, row: int, origin: float = -1.0) -> void:
 		"jumped": false, "jump": 0.0, "jump_target": 0.0, "moving": true, "rezeal": 0.0, "revealed": d.mode != "stealth"})
 	if d.mode == "boss":
 		b.notice(d.name + " 出动")
-		b.sound("flag")
+		b.sound("shatter" if id == "frostlord" else "flag")
 
 func alive() -> int:
 	var count := 0

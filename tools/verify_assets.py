@@ -25,7 +25,8 @@ ENEMY_MODES = {"walk", "armor", "rush", "shield", "jump", "ranged", "summon", "s
                "corrode", "heal", "split", "blink", "fortify"}
 REQUIRED_PLANT = {"id", "name", "role", "desc", "unlock", "cost", "hp", "cooldown", "damage", "interval", "color", "boost", "actions"}
 REQUIRED_ENEMY = {"id", "name", "desc", "hp", "speed", "damage", "interval", "mode", "color"}
-AUDIO = {"menu", "field", "plant", "collect", "fire", "hit", "death", "blast", "flag", "boost", "win", "loss", "ui"}
+AUDIO = {"menu", "field", "frost", "plant", "collect", "fire", "hit", "death", "blast", "flag",
+         "boost", "win", "loss", "ui", "link", "shatter"}
 TOOL_ICONS = {"shovel", "pulse", "cart", "cart_dock"}
 PICKUPS = {"sun_dew", "pulse_bean"}
 FIXTURES = {"barrier", "root", "coil"}

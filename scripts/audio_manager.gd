@@ -9,9 +9,9 @@ var limiter: Dictionary = {}
 
 func _ready() -> void:
 	add_child(music)
-	for id in ["menu", "field", "plant", "collect", "fire", "hit", "death", "blast", "flag", "boost", "win", "loss", "ui"]:
+	for id in ["menu", "field", "frost", "plant", "collect", "fire", "hit", "death", "blast", "flag", "boost", "win", "loss", "ui", "link", "shatter"]:
 		var sound: AudioStreamWAV = load("res://assets/audio/" + id + ".wav")
-		if id in ["menu", "field"]:
+		if id in ["menu", "field", "frost"]:
 			sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			sound.loop_end = sound.data.size() / 2
 		streams[id] = sound
