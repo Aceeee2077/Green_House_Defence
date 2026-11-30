@@ -5,6 +5,7 @@
 An offline tower-defense game with an entirely hand-built, procedurally generated art pipeline. Plant botanical guardians, collect dew and pulse energy, fuse new species, and hold five lanes against the copper-and-iron legion.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ac47a.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.2.0-e0a458.svg)](#)
 [![Godot 4.5](https://img.shields.io/badge/Godot-4.5.2-478cbf.svg)](https://godotengine.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64-4f7cac.svg)](#启动)
 [![Language](https://img.shields.io/badge/UI-%E4%B8%AD%E6%96%87-e0a458.svg)](#内容)
