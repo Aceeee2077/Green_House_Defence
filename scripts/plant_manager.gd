@@ -126,8 +126,23 @@ func act(b, p: Dictionary, a: Dictionary) -> bool:
 			return Combat.area(b, point, a.range, damage, effect, "fire" if effect == "burn" else "violet", a.get("extra", ""))
 		"heal":
 			return Combat.repair(b, p, a.range, a.value, a.get("self", false))
+		"rally":
+			return rally(b, p, a.range, a.value)
 		_: return false
 	return true
+
+func rally(b, p, radius: float, amount: float) -> bool:
+	var point: Vector2 = b.grid.center(p.tile)
+	var touched := false
+	for other in b.grid.plots.values():
+		if other.hp <= 0 or point.distance_to(b.grid.center(other.tile)) > radius:
+			continue
+		other.armor = maxf(other.armor, 3.0)
+		if other.hp < other.d.hp:
+			other.hp = minf(other.d.hp, other.hp + amount)
+		b.fx(b.grid.center(other.tile), "heal", 30)
+		touched = true
+	return touched
 
 func explode(b, p: Dictionary, point: Vector2, radius: float, damage: float) -> void:
 	Combat.area(b, point, radius, damage)
@@ -186,6 +201,19 @@ func boost(b, tile: Vector2i) -> bool:
 			for i in range(2):
 				b.resources.drop(point + Vector2(-24 + i * 48, -26), 1, "energy")
 			b.fx(point, "heal", 82)
+		"temper":
+			Combat.area(b, point, 196, 150, "push", "fire", "burn")
+		"choir":
+			for other in b.grid.plots.values():
+				if absi(other.tile.y - row) <= 1:
+					other.armor = maxf(other.armor, 5.0)
+					other.hp = minf(other.d.hp, other.hp + 140)
+					b.fx(b.grid.center(other.tile), "heal", 40)
+		"anthem":
+			p.hp = p.d.hp
+			p.armor = 8.0
+			rally(b, p, 300, 150)
+			Combat.area(b, point, 220, 150, "burn", "fire")
 		"bramble":
 			Combat.area(b, point, 204, 130, "push", "violet", "root")
 		"drift":

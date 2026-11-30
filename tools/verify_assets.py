@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 
-ACTION_TYPES = {"shot", "produce", "charge", "bomb", "melee", "aura", "heal"}
+ACTION_TYPES = {"shot", "produce", "charge", "bomb", "melee", "aura", "heal", "rally"}
 STATUS_TYPES = {"", "slow", "freeze", "root", "burn", "poison", "push"}
 SHOT_COLORS = {"mint", "gold", "ice", "fire", "violet"}
 ENEMY_MODES = {"walk", "armor", "rush", "shield", "jump", "ranged", "summon", "smash", "stealth", "boss",
@@ -94,9 +94,9 @@ def check_plants(plants) -> None:
                 fail(f"plant {pid} uses unknown status: {action.get('status')}")
             if kind == "shot" and action.get("color", "mint") not in SHOT_COLORS:
                 fail(f"plant {pid} shot uses unknown color: {action.get('color')}")
-            if kind in {"produce", "charge", "heal"} and "value" not in action:
+            if kind in {"produce", "charge", "heal", "rally"} and "value" not in action:
                 fail(f"plant {pid} action {kind} needs a value")
-            if kind in {"aura", "melee", "heal"} and "range" not in action:
+            if kind in {"aura", "melee", "heal", "rally"} and "range" not in action:
                 fail(f"plant {pid} action {kind} needs a range")
         check_svg(f"plants/{pid}.svg")
 

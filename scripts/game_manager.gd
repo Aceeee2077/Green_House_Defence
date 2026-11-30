@@ -158,7 +158,7 @@ func start_level() -> void:
 
 func endless_deck() -> Array:
 	var result: Array = []
-	var available := Fusion.available(data, save, 14)
+	var available := Fusion.available(data, save, 19)
 	for id in available:
 		if data.plants[id].role != "融合" and result.size() < 8:
 			result.append(id)

@@ -62,6 +62,9 @@ PLANT_SHAPES = {
     "drift": ("M17 65q-4-24 19-31 8-19 28-17 22 2 30 21 19 7 13 28-37 20-90-1Z", "M38 58q20-14 47-1l-7 18-30 5Z", "drift"),
     "thornstone": ("M22 84l-6-30 14-12 1-20 18 7 12-16 14 17 15-4-1 20 14 13-9 27-29 12-33-4Z", "M38 55l24-19 32 10 6 18-19 14-35-2Z", "thorn"),
     "aurora": ("M18 73l12-20-7-17 22 5 8-20 15 18 19-11 2 20 16 11-9 21-23 15-34-4Z", "M40 57q16-18 38-9l9 15-14 15-27-2Z", "aurora"),
+    "temper": ("M22 78l4-24 14-9 3-17 16 8 12-14 12 17 14-3 0 19 15 12-6 24-26 14-33-3Z", "M37 52q28-16 53 1l-10 18-33 3Z", "temper"),
+    "choir": ("M30 70q-8-24 14-32 6-16 20-19 14 6 19 20 21 8 13 31-33 19-66 0Z", "M42 57q18-15 41 0l-6 17-31 4Z", "choir"),
+    "anthem": ("M18 82l6-30 16-12 2-18 15 9 11-15 13 18 16-4-1 20 15 14-9 26-31 13-34-4Z", "M39 54l22-18 30 8 8 17-18 15-34-1Z", "anthem"),
 }
 
 def plant_art():
@@ -125,6 +128,20 @@ def decor(kind, tint):
                 ("M20 45q26-20 52 0t38-4", tint),
                 ("M30 58q22-14 44 0t36-2", "#ffd6ea")])
             return bands + ellipse(88,28,4,4,cream) + path("M64 66l8 8 8-8","none",gold,2)
+        case "temper":
+            blades = "".join(rotated(path("M0 0q6-16 0-30 12 9 10 30Z", gold, deep, 1.5), angle, 64, 48)
+                            for angle in (36, 144, 252))
+            return blades + "".join(ellipse(x,y,2.2,2.2,"#fff2c4") for x,y in [(50,26),(80,30),(96,44)])
+        case "choir":
+            rings = (path("M33 41q31-24 62 0","none",cream,2.2)
+                     + path("M39 52q25-17 50 0","none",tint,2)
+                     + path("M45 63q19-11 38 0","none",cream,1.7))
+            return rings + ellipse(64,29,5,5,gold,deep,1.4) + path("M78 21l4 12 10 1-8 7 3 11-9-7-9 7 3-11-8-7 10-1Z", gold, deep, 1.1)
+        case "anthem":
+            return (path("M38 30q26-16 52 0","none",cream,2.4)
+                    + path("M44 40q20-11 40 0","none",gold,2)
+                    + path(star_path(64, 26, 10, 4.2), gold, deep, 1.2)
+                    + path("M48 72l8-18m24 18-8-18","none",tint,3))
         case _:
             return path("M34 44l4 13 6-9 6 6 6-12m25 4 6 11 8-12","none",cream,2)
 
