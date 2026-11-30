@@ -27,6 +27,7 @@ var selection := ""
 var pace := 1.0
 var mode := "campaign"
 var endless_wave := 1
+var daily_wave := 1
 var new_achievements: Array = []
 var stars := 0
 var save_ok := true
@@ -183,14 +184,40 @@ func start_endless() -> void:
 	screen = "battle"
 	audio.play_music("field")
 
+func today_key() -> String:
+	return Time.get_date_string_from_system()
+
+func daily_best_today() -> int:
+	return save.daily_best if save.daily_date == today_key() else 0
+
+func start_daily() -> void:
+	var loadout := endless_deck()
+	if loadout.is_empty():
+		return
+	mode = "daily"
+	daily_wave = 1
+	new_achievements = []
+	var seed_value := int(today_key().replace("-", ""))
+	battle = Battle.new(data, Endless.build_daily(seed_value), loadout, audio.play, save.difficulty)
+	battle.auto_collect = save.auto_collect
+	arena.setup(data.worlds[1].id, battle.grid)
+	selection = ""
+	pace = 1.0
+	modal = ""
+	screen = "battle"
+	audio.play_music("field")
+
 func retry() -> void:
-	if mode == "endless":
-		start_endless()
-	else:
-		start_level()
+	match mode:
+		"endless":
+			start_endless()
+		"daily":
+			start_daily()
+		_:
+			start_level()
 
 func leave_battle() -> void:
-	go("title" if mode == "endless" else "map")
+	go("title" if mode in ["endless", "daily"] else "map")
 
 func choose(id: String) -> void:
 	selection = "" if selection == id else id
@@ -209,6 +236,10 @@ func conclude() -> void:
 		endless_wave = mini(battle.waves.waves.size(), battle.waves.index + 1)
 		stars = 0
 		save_ok = save.record_endless(endless_wave)
+	elif mode == "daily":
+		daily_wave = mini(battle.waves.waves.size(), battle.waves.index + 1)
+		stars = 0
+		save_ok = save.record_daily(today_key(), daily_wave)
 	elif battle.result == "win":
 		stars = 1
 		var intact: int = battle.grid.defenses.count(true)

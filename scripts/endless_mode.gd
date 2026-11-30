@@ -1,6 +1,31 @@
 extends RefCounted
 
 const WAVES := 40
+const DAILY_WAVES := 20
+
+static func build_daily(seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 7 + 13
+	var waves: Array = []
+	for index in range(1, DAILY_WAVES + 1):
+		var count: int = mini(10, 2 + ceili(index * 0.5))
+		var spawns: Array = []
+		for _slot in range(count):
+			spawns.append([pick(rng, index), rng.randi_range(0, 4)])
+		if index % 5 == 0:
+			spawns.append(["boss" if index == DAILY_WAVES else "maul", rng.randi_range(0, 4)])
+		waves.append({
+			"spawns": spawns,
+			"gap": maxf(1.3, 3.0 - index * 0.04),
+			"prep": 10.0 if index == 1 else 4.5,
+			"flag": index == DAILY_WAVES
+		})
+	return {
+		"id": 1200 + posmod(seed_value, 97), "world": 1, "name": "每日挑战",
+		"brief": "每天固定的 20 波试炼，记录当天最好的成绩。",
+		"sun": 450, "blocked": [], "waves": waves, "fog": false, "rail": false,
+		"daily": true
+	}
 
 static func build(seed_value: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()

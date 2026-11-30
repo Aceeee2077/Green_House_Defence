@@ -257,6 +257,9 @@ func hud(g, b, region: Dictionary, pickup_hint: String) -> void:
 	if b.level.get("endless", false):
 		v.label("无尽试炼   ·   最佳 %d 波" % v.g.save.endless_best,57,54,15,GOLD,true)
 		v.label("第 %d 波" % (b.waves.index + 1),56,83,24,PALE,true)
+	elif b.level.get("daily", false):
+		v.label("每日挑战   ·   今日最佳 %d 波" % v.g.daily_best_today(),57,54,15,GOLD,true)
+		v.label("第 %d 波" % (b.waves.index + 1),56,83,24,PALE,true)
 	else:
 		v.label(region.name + "    %02d / %02d" % [b.level.world+1,b.level.id%5+1],57,54,15,Color(region.color),true)
 		v.label(b.level.name,56,83,24,PALE,true)

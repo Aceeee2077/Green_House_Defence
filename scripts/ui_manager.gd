@@ -212,9 +212,12 @@ func title_page() -> void:
 	button(Rect2(110,623,190,51), "设置", g.settings)
 	button(Rect2(313,623,190,51), "退出", g.exit_game)
 	button(Rect2(110,688,190,51), "无尽试炼", g.start_endless)
-	button(Rect2(313,688,190,51), "成就", g.open_reference.bind("achievements"))
+	button(Rect2(313,688,190,51), "每日挑战", g.start_daily)
+	button(Rect2(516,688,190,51), "成就", g.open_reference.bind("achievements"))
 	if g.save.endless_best > 0:
 		label("无尽最佳   %d 波" % g.save.endless_best, 528, 719, 17, GOLD)
+	if g.daily_best_today() > 0:
+		label("今日挑战最佳   %d 波" % g.daily_best_today(), 528, 752, 17, MINT)
 
 func map_page() -> void:
 	var world: Dictionary = g.data.worlds[g.world]
@@ -249,6 +252,7 @@ func map_page() -> void:
 	button(Rect2(271,780,170,52),"战地档案",g.open_reference.bind("book"))
 	button(Rect2(456,780,170,52),"无尽试炼",g.start_endless)
 	button(Rect2(641,780,170,52),"成就",g.open_reference.bind("achievements"))
+	button(Rect2(826,780,170,52),"每日挑战",g.start_daily)
 	label("已完成 %d / 15 关" % g.save.medals.size(),1294,814,20,MUTED)
 
 func seed_card(id: String, rect: Rect2, action: Callable, chosen: bool = false, enabled: bool = true, compact: bool = false) -> bool:
@@ -365,9 +369,9 @@ func overlay() -> void:
 		"pause":
 			label("战斗已暂停",535,248,42,WHITE,true)
 			button(Rect2(535,302,530,60),"继续防守",g.resume,true)
-			button(Rect2(535,380,530,60),"重新试炼" if g.mode == "endless" else "重新布置",g.retry)
+			button(Rect2(535,380,530,60),"重新布置" if g.mode == "campaign" else "重新试炼",g.retry)
 			button(Rect2(535,458,530,60),"游戏设置",g.settings)
-			button(Rect2(535,536,530,60),"返回首页" if g.mode == "endless" else "返回地图",g.leave_battle)
+			button(Rect2(535,536,530,60),"返回地图" if g.mode == "campaign" else "返回首页",g.leave_battle)
 		"settings":
 			label("游戏设置",535,248,42,WHITE,true)
 			for i in range(2):
@@ -398,6 +402,17 @@ func overlay() -> void:
 					note += "   ·   新成就 %d" % g.new_achievements.size()
 				label(note,535,428,20,MINT)
 				button(Rect2(535,472,530,60),"再来一次",g.start_endless,true)
+				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
+			elif g.mode == "daily":
+				label("挑战完成" if won else "挑战结束",535,248,42,WHITE,true)
+				label("今日坚持 %d 波   ·   最佳 %d 波" % [g.daily_wave,g.daily_best_today()],535,331,27,GOLD,true)
+				label("每日挑战   ·   击退 %d 个敌人" % g.battle.kills,535,379,20,MUTED)
+				label("本局统计   种植 %d   ·   光露 %d   ·   脉能 %d" % [g.battle.plants_planted,g.battle.sun_collected,g.battle.energy_collected],535,405,17,MUTED)
+				var daily_note := "今日成绩已保存" if g.save_ok else "进度写入失败，请检查存档目录"
+				if not g.new_achievements.is_empty():
+					daily_note += "   ·   新成就 %d" % g.new_achievements.size()
+				label(daily_note,535,428,20,MINT)
+				button(Rect2(535,472,530,60),"再挑战一次",g.start_daily,true)
 				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
 			else:
 				label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
