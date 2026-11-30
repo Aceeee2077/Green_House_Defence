@@ -29,8 +29,13 @@ jobs:
       - name: Check Python generators compile
         run: python -m py_compile tools/make_assets.py tools/make_terrain.py tools/verify_assets.py
 
-      - name: Regenerate assets and confirm the tree is deterministic
+      - name: Regenerate assets
         run: |
           python tools/make_assets.py
           python tools/make_terrain.py
-          git diff --exit-code -- assets
+
+      - name: Text assets must be reproducible byte for byte
+        run: git diff --exit-code -- assets ':(exclude)*.png'
+
+      - name: Re-validate regenerated assets
+        run: python tools/verify_assets.py

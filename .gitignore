@@ -2,3 +2,5 @@
 build/
 .runtime/
 *.tmp
+__pycache__/
+*.pyc
