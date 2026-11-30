@@ -48,7 +48,7 @@ func special(b, e: Dictionary, dt: float) -> void:
 	if e.d.mode == "heal":
 		e.special -= dt
 		if e.special <= 0.0:
-			e.special += 3.4
+			e.special += 3.8
 			var healed := false
 			for other in b.enemies.actors:
 				if other == e or other.hp <= 0 or other.hp >= other.d.hp:
@@ -62,10 +62,10 @@ func special(b, e: Dictionary, dt: float) -> void:
 	if e.d.mode == "blink":
 		e.special -= dt
 		if e.special <= 0.0:
-			e.special += 7.0
+			e.special += 8.0
 			if e.x > 360.0:
 				var origin: Vector2 = Combat.enemy_pos(b, e)
-				e.x = maxf(210.0, e.x - 150.0)
+				e.x = maxf(210.0, e.x - 130.0)
 				e.revealed = true
 				b.fx(origin, "violet", 42.0)
 				b.fx(Combat.enemy_pos(b, e), "violet", 50.0)

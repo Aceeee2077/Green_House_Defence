@@ -10,10 +10,10 @@
 {"id":"veil","name":"暮光潜行者","desc":"靠近植物或受到范围伤害时现身。","hp":185,"speed":31,"damage":40,"interval":1.1,"mode":"stealth","color":"#a19cfd"},
 {"id":"boss","name":"锈冠主宰","desc":"召唤援军、轰击三路，低血量加速。","hp":2650,"speed":13,"damage":82,"interval":2.1,"mode":"boss","color":"#f5cc77"},
 {"id":"corroder","name":"蚀甲蚁","desc":"喷吐酸液，使植物短时承受更多伤害。","hp":165,"speed":30,"damage":20,"interval":1.35,"mode":"corrode","color":"#a8d46b"},
-{"id":"moth","name":"织巢蛾","desc":"为附近铜铁单位修复装甲，自身不攻击。","hp":150,"speed":24,"damage":30,"interval":2.4,"mode":"heal","color":"#f0c2e8"},
+{"id":"moth","name":"织巢蛾","desc":"为附近铜铁单位修复装甲，自身不攻击。","hp":150,"speed":24,"damage":24,"interval":2.4,"mode":"heal","color":"#f0c2e8"},
 {"id":"splitter","name":"裂壳蟹","desc":"外壳碎裂后分裂出两只壳屑。","hp":260,"speed":19,"damage":34,"interval":1.4,"mode":"split","color":"#d7a17b"},
 {"id":"shard","name":"壳屑","desc":"分裂产生的小型残骸，速度很快。","hp":60,"speed":52,"damage":16,"interval":0.8,"mode":"walk","color":"#e0b58a"},
 {"id":"frostlord","name":"霜冠守望","desc":"极夜温室的看守者，召唤冰屑并从三路轰击防线。","hp":3100,"speed":12,"damage":88,"interval":2,"mode":"boss","color":"#bfe8ff"},
 {"id":"wisp","name":"漂移灯灵","desc":"周期性瞬移越过防线，追击后排植物。","hp":170,"speed":28,"damage":30,"interval":1.1,"mode":"blink","color":"#c7b6ff"},
-{"id":"bastion","name":"铸铁壁垒","desc":"过半生命前减伤 40%，推进缓慢。","hp":520,"speed":15,"damage":46,"interval":1.6,"mode":"fortify","color":"#c9a57d"}
+{"id":"bastion","name":"铸铁壁垒","desc":"过半生命前减伤 40%，推进缓慢。","hp":460,"speed":15,"damage":46,"interval":1.6,"mode":"fortify","color":"#c9a57d"}
 ]
