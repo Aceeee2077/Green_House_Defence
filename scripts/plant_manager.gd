@@ -69,6 +69,9 @@ func act(b, p: Dictionary, a: Dictionary) -> bool:
 		"produce":
 			b.resources.drop(point + Vector2(32, -18), int(a.value))
 			b.fx(point, "gold", 42)
+		"charge":
+			b.resources.drop(point + Vector2(30, -20), int(a.value), "energy")
+			b.fx(point, "heal", 42)
 		"bomb":
 			explode(b, p, point, a.range, damage)
 		"melee":
@@ -138,6 +141,30 @@ func boost(b, tile: Vector2i) -> bool:
 			for line in range(maxi(0, row - 1), mini(5, row + 2)):
 				var spec := {"color": "fire", "splash": 128} if id == "meteor" else {"color":"mint", "pierce":2}
 				b.projectiles.fire(b, b.grid.center(Vector2i(tile.x, line)), line, 46, spec, 6)
+		"lumen":
+			for i in range(2):
+				b.resources.drop(point + Vector2(-24 + i * 48, -26), 1, "energy")
+			b.fx(point, "heal", 82)
+		"bramble":
+			Combat.area(b, point, 204, 130, "push", "violet", "root")
+		"drift":
+			for e in b.enemies.actors:
+				if e.hp > 0 and absi(e.row - row) <= 1:
+					Combat.enemy_hit(b, e, 35, "freeze", false)
+					Status.apply(e, "freeze", 1.2)
+					b.fx(Combat.enemy_pos(b, e), "ice", 60)
+		"thornstone":
+			p.hp = p.d.hp
+			p.armor = 7.0
+			Combat.area(b, point, 232, 190, "push", "fire", "burn")
+		"aurora":
+			for e in b.enemies.actors:
+				if e.hp > 0:
+					Combat.enemy_hit(b, e, 45, "freeze", false)
+					Status.apply(e, "freeze", 1.0)
+					b.fx(Combat.enemy_pos(b, e), "ice", 55)
+			b.resources.drop(point + Vector2(30, -22), 1, "energy")
+			b.projectiles.fire(b, point, row, 60, {"color":"ice", "pierce":9, "status":"slow"}, 2)
 		_:
 			b.projectiles.fire(b, point, row, 55, {"color":"gold", "pierce":2}, 9)
 			if id == "sol":

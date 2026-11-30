@@ -4,5 +4,7 @@
 {"a":"bark","b":"ember","id":"forge"},
 {"a":"rapid","b":"blast","id":"meteor"},
 {"a":"heal","b":"bark","id":"bloom"},
-{"a":"bind","b":"mist","id":"snare"}
+{"a":"bind","b":"mist","id":"snare"},
+{"a":"bark","b":"bramble","id":"thornstone"},
+{"a":"lumen","b":"drift","id":"aurora"}
 ]

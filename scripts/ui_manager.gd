@@ -302,21 +302,27 @@ func book() -> void:
 
 func fusion_page() -> void:
 	header("温室设施","融合工坊","将两种已解锁的母株登记为新种子，之后可在备战时装备。","返回地图" if g.reference_return=="map" else "返回首页")
-	for i in range(g.data.recipes.size()):
+	var count: int = g.data.recipes.size()
+	var rows: int = ceili(count / 3.0)
+	var height: float = 190.0 if rows > 2 else 260.0
+	var gap: float = 22.0
+	for i in range(count):
 		var recipe: Dictionary = g.data.recipes[i]
 		var d: Dictionary = g.data.plants[recipe.id]
-		var p := Vector2(86 + (i % 3)*481, 243 + int(i / 3.0)*289)
-		box(Rect2(p,Vector2(465,260)),PANEL,EDGE,15)
+		var p := Vector2(86 + (i % 3)*481, 232 + int(i / 3.0)*(height+gap))
+		var compact: bool = height < 220.0
+		box(Rect2(p,Vector2(465,height)),PANEL,EDGE,15)
 		for j in range(3):
 			var id: String = [recipe.a,recipe.b,recipe.id][j]
-			texture(id, Rect2(p+Vector2(25 + j*145,10),Vector2(96,93)))
-			middle(g.data.plants[id].name,Rect2(p+Vector2(12+j*145,92),Vector2(122,28)),16,WHITE,true)
-		label("+",p.x+130,p.y+66,26,GOLD,true)
-		label("→",p.x+271,p.y+66,26,GOLD,true)
-		label(d.desc,p.x+20,p.y+159,19,Color(d.color))
+			var icon := 86.0 if compact else 96.0
+			texture(id, Rect2(p+Vector2(25 + j*145,4 if compact else 10),Vector2(icon,icon)))
+			middle(g.data.plants[id].name,Rect2(p+Vector2(12+j*145,88 if compact else 92),Vector2(122,24)),16,WHITE,true)
+		label("+",p.x+132,p.y+(52 if compact else 66),26,GOLD,true)
+		label("→",p.x+273,p.y+(52 if compact else 66),26,GOLD,true)
+		label(d.desc,p.x+20,p.y+(122 if compact else 159),18,Color(d.color))
 		var crafted: bool = g.save.recipes.has(recipe.id)
 		var enabled: bool = Fusion.eligible(recipe,g.data,g.save) and not crafted
-		button(Rect2(p+Vector2(20,189),Vector2(424,50)),"已登记" if crafted else "登记种子" if enabled else "尚未解锁母株",g.craft.bind(recipe.id),true,enabled)
+		button(Rect2(p+Vector2(20,height-56),Vector2(424,46)),"已登记" if crafted else "登记种子" if enabled else "尚未解锁母株",g.craft.bind(recipe.id),true,enabled)
 
 func overlay() -> void:
 	draw_rect(SCREEN,Color(0.018,0.068,0.085,0.82))

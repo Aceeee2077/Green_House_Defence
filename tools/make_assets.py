@@ -57,6 +57,11 @@ PLANT_SHAPES = {
     "meteor": ("M20 80q-10-24 7-40l29-3 1-20 20 11 16-10 3 20 17 8 2 24-23 23-49 4Z", "M36 51q8-15 25-4 13-15 31-5l10 18-10 19-44 5Z", "meteor"),
     "bloom": ("M17 80l6-28 15-10 0-17 22 3 12-20 16 22 16 5 0 19 14 19-22 23-55 4Z", "M39 56l15-15 33 7 13 15-15 19-38-3Z", "bloom"),
     "snare": ("M14 65l10-18 14 2 3-23 14 6 17-20 15 14 1 17 19-6 9 18-14 12 13 15-32 12-46 0Z", "M34 56q15-20 37-18 22 0 27 20l-13 23-41-1Z", "net"),
+    "lumen": ("M27 70q-9-25 12-36 5-16 16-22 9 16 22 21 19 13 9 33-27 18-59 4Z", "M42 56q16-17 41-2l2 17-35 12Z", "lumen"),
+    "bramble": ("M20 78l-2-20 12-7-5-17 15 5 8-16 10 15 16-9-2 19 15 8-6 18-19 11-26 2Z", "M35 55q26-16 50 1l-10 17-32 3Z", "thorn"),
+    "drift": ("M17 65q-4-24 19-31 8-19 28-17 22 2 30 21 19 7 13 28-37 20-90-1Z", "M38 58q20-14 47-1l-7 18-30 5Z", "drift"),
+    "thornstone": ("M22 84l-6-30 14-12 1-20 18 7 12-16 14 17 15-4-1 20 14 13-9 27-29 12-33-4Z", "M38 55l24-19 32 10 6 18-19 14-35-2Z", "thorn"),
+    "aurora": ("M18 73l12-20-7-17 22 5 8-20 15 18 19-11 2 20 16 11-9 21-23 15-34-4Z", "M40 57q16-18 38-9l9 15-14 15-27-2Z", "aurora"),
 }
 
 def plant_art():
@@ -100,6 +105,26 @@ def decor(kind, tint):
             return path("M85 50l6 11 5-12 5 4 8-13Z",cream,deep,1.3)+path("M32 48q9-4 18 0","none",deep,2)
         case "vine" | "net":
             return path("M37 58q-18-17 4-24 15-4 14 13m38 28q25 2 15-16-7-8-12 2m-49 24q13 2 16 14","none",tint,4) + path("M69 21l18 24-28 5 10-29m-10 29 24-14","none",cream,1.8)
+        case "lumen":
+            wire = path("M38 26q15-12 30-2 9 5 15 1","none","#dcb45f",1.9)
+            pods = "".join(ellipse(x,y,w,h,gold,deep,1.7)+ellipse(x-w*.22,y-h*.25,w*.38,h*.34,"#fffbe0","none")
+                           for x,y,w,h in [(34,32,7,8),(64,26,8,9),(91,34,6,7),(105,58,5,6)])
+            return wire + pods + path("M64 35v9","none",deep,1.4)
+        case "thorn":
+            spikes = "".join(path(f"M{x} {y}l6-14 7 12Z", tint, deep, 1.6)
+                            for x,y in [(24,58),(31,44),(88,40),(99,53),(74,26),(53,28)])
+            return spikes + path("M36 47l6-10 6 9m29 2 7-12 6 11","none",cream,2)
+        case "drift":
+            curls = (path("M25 44q15-17 28-2 11-14 26-1","none",cream,2.2)
+                     + path("M34 84q18-10 34 0","none",tint,2.8))
+            motes = "".join(ellipse(x,y,2.6,2.6,cream) for x,y in [(48,28),(78,22),(101,31),(110,49)])
+            return curls + motes
+        case "aurora":
+            bands = "".join(path(d,"none",c,3.4) for d,c in [
+                ("M26 32q22-22 44-4t36-2", "#bdf7d7"),
+                ("M20 45q26-20 52 0t38-4", tint),
+                ("M30 58q22-14 44 0t36-2", "#ffd6ea")])
+            return bands + ellipse(88,28,4,4,cream) + path("M64 66l8 8 8-8","none",gold,2)
         case _:
             return path("M34 44l4 13 6-9 6 6 6-12m25 4 6 11 8-12","none",cream,2)
 
