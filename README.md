@@ -99,4 +99,4 @@ godot --headless --path . --export-release "Windows Desktop" "build/GreenhouseDe
 
 欢迎提交 Issue 与 Pull Request。开始前请阅读 [贡献指南](CONTRIBUTING.md) 与 [架构说明](docs/ARCHITECTURE.md)。本项目采用 [MIT 许可证](LICENSE)。
 
-[测试结果与当前范围](docs/QA.md) · [参考项目评估](docs/REFERENCE-REVIEW.md) · [路线图](docs/ROADMAP.md)
+[玩法说明](docs/GAMEPLAY.md) · [测试结果与当前范围](docs/QA.md) · [参考项目评估](docs/REFERENCE-REVIEW.md) · [路线图](docs/ROADMAP.md)
