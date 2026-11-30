@@ -310,10 +310,52 @@ func book() -> void:
 	label(unit.name,970,525,40,Color(unit.color),true)
 	label(unit.desc,972,575,20,WHITE)
 	if g.encyclopedia_mode == "plants":
-		label("光露 %d   ·   耐久 %d   ·   冷却 %.1f 秒" % [unit.cost,unit.hp,unit.cooldown],972,622,22,MUTED)
-		label("脉能技   " + unit.boost,972,670,20,GOLD)
+		var gate: String = "" if unit.role == "融合" else "   ·   解锁 第 %02d 关" % (int(unit.unlock)+1)
+		label("光露 %d   ·   耐久 %d   ·   冷却 %.1f 秒%s" % [unit.cost,unit.hp,unit.cooldown,gate],972,622,20,MUTED)
+		label("脉能技   " + unit.boost,972,668,19,GOLD)
+		label("动作   " + plant_actions(unit),972,706,17,WHITE)
+		label(plant_fusion_note(unit.id),972,740,17,MINT)
 	else:
 		label("耐久 %d   ·   攻击 %d   ·   移速 %d" % [unit.hp,unit.damage,unit.speed],972,625,22,MUTED)
+		label("行为   " + enemy_behavior(unit.mode),972,672,19,GOLD)
+
+func plant_actions(d: Dictionary) -> String:
+	var parts: Array = []
+	for action in d.actions:
+		var text: String = {"shot": "远程", "produce": "产出光露", "charge": "凝结脉能",
+			"bomb": "爆破", "melee": "近战", "aura": "光环", "heal": "治疗", "rally": "根甲增幅"}.get(action.type, "特殊")
+		if int(action.get("burst", 1)) > 1:
+			text = "连射×%d" % action.burst
+		if int(action.get("pierce", 0)) > 1:
+			text += "·穿透"
+		if float(action.get("splash", 0)) > 0.0:
+			text += "·溅射"
+		text += {"slow": "·减速", "freeze": "·冻结", "root": "·束缚", "burn": "·灼烧",
+			"poison": "·毒雾", "push": "·击退"}.get(action.get("status", ""), "")
+		parts.append(text)
+	return "阻挡" if parts.is_empty() else " / ".join(PackedStringArray(parts))
+
+func plant_fusion_note(id: String) -> String:
+	var sources: Array = []
+	var products: Array = []
+	for recipe in g.data.recipes:
+		if recipe.id == id:
+			sources.append(g.data.plants[recipe.a].name + " + " + g.data.plants[recipe.b].name)
+		elif recipe.a == id or recipe.b == id:
+			products.append(g.data.plants[recipe.id].name)
+	if not sources.is_empty():
+		return "配方：" + " / ".join(PackedStringArray(sources))
+	if not products.is_empty():
+		return "融合产物：" + "、".join(PackedStringArray(products))
+	return "尚未登记融合配方"
+
+func enemy_behavior(mode: String) -> String:
+	return {"walk": "直行推进", "armor": "护板减少直接伤害", "rush": "高速突进",
+		"shield": "护盾先于本体受伤", "jump": "首次接敌跃过一格", "ranged": "停在远处投掷",
+		"summon": "周期召唤游骑", "smash": "蓄力砸击并波及邻株", "stealth": "靠近或受范围伤害时现身",
+		"boss": "召唤援军、轰击三路、低血狂暴", "corrode": "酸蚀使植物额外受伤",
+		"heal": "周期修复附近友军", "split": "死亡时分裂壳屑", "blink": "周期瞬移越过防线",
+		"fortify": "过半生命前减伤 40%"}.get(mode, "未知行为")
 
 func fusion_page() -> void:
 	header("温室设施","融合工坊","将两种已解锁的母株登记为新种子，之后可在备战时装备。","返回地图" if g.reference_return=="map" else "返回首页")
