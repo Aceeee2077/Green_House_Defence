@@ -4,8 +4,8 @@ title: "温室防线 · Green House Defence"
 type: software
 authors:
   - name: "Aceeee2077"
-version: 1.2.0
-date-released: 2026-11-30
+version: 2.0.0
+date-released: 2026-12-02
 license: MIT
 repository-code: "https://github.com/Aceeee2077/Green_House_Defence"
 url: "https://github.com/Aceeee2077/Green_House_Defence"
@@ -16,6 +16,7 @@ keywords:
   - offline game
   - procedural art
 abstract: >-
-  一款离线单机塔防游戏。以五条防线为基础，加入相邻植物连成根系、
-  共享攻击加成与脉能产出的原创机制；全部角色、地形、图标与音频
-  由仓库内的 Python 生成器产出。
+  一款离线单机 2.5D 塔防游戏。五条蜿蜒路线汇入共享温室核心，玩家在
+  自由地块上布塔并以圆形射程索敌；相邻植物连成根系、共享攻击加成与
+  脉能产出。全部角色、地形、图标与音频由仓库内的 Python / GDScript
+  生成器产出，3D 场景不依赖外部模型或贴图。

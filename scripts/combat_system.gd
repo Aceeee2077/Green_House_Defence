@@ -3,7 +3,7 @@ extends RefCounted
 const Status = preload("res://scripts/status_effect_system.gd")
 
 static func enemy_pos(b, e: Dictionary) -> Vector2:
-	return Vector2(e.x, b.grid.center(Vector2i(0, e.row)).y)
+	return b.routes.pos(e.row, e.x)
 
 static func enemy_hit(b, e: Dictionary, damage: float, status: String = "", direct: bool = true) -> void:
 	if e.hp <= 0:
@@ -30,8 +30,8 @@ static func enemy_hit(b, e: Dictionary, damage: float, status: String = "", dire
 		if b.kills == 2 or b.kills % 6 == 0 or e.d.mode == "boss":
 			b.resources.drop(point, 1, "energy")
 		if e.d.mode == "split":
-			for offset in [-14.0, 16.0]:
-				b.enemies.spawn(b, "shard", e.row, e.x + offset)
+			b.enemies.spawn(b, "shard", e.row, maxf(0.0, e.x - 0.8))
+			b.enemies.spawn(b, "shard", e.row, e.x + 0.8)
 			b.fx(point, "scrap", 74)
 
 static func plant_hit(b, plant: Dictionary, damage: float) -> void:
@@ -48,14 +48,14 @@ static func plant_hit(b, plant: Dictionary, damage: float) -> void:
 
 static func area(b, point: Vector2, radius: float, damage: float, status: String = "", effect: String = "gold", extra: String = "") -> bool:
 	var hit := false
-	for e in b.enemies.actors:
+	for e in b.enemies.actors.duplicate():
 		if e.hp > 0 and point.distance_to(enemy_pos(b, e)) <= radius:
 			e.revealed = true
 			enemy_hit(b, e, damage, status, false)
 			Status.apply(e, extra)
 			hit = true
 	if hit:
-		b.fx(point, effect, radius)
+		b.fx(point, effect, radius * 40.0)
 	return hit
 
 static func repair(b, plant: Dictionary, radius: float, amount: float, includes_self: bool) -> bool:

@@ -1,4 +1,4 @@
-extends Node2D
+extends Node
 
 const Catalog = preload("res://scripts/level_manager.gd")
 const Progress = preload("res://scripts/save_manager.gd")
@@ -45,17 +45,21 @@ func _ready() -> void:
 	audio.play_music("menu")
 	add_child(arena)
 	view = Presentation.new(self)
+	view.scale = Vector2(1.2, 1.2)
 	add_child(view)
 	if save.fullscreen and not DisplayServer.get_name() == "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _process(delta: float) -> void:
 	ui_time += delta
-	if screen == "battle" and modal.is_empty():
-		battle.advance(delta * pace)
-		arena.sync_fixtures()
-		if battle.result != "":
-			conclude()
+	if screen == "battle":
+		if modal.is_empty():
+			battle.advance(delta * pace)
+			if battle.result != "":
+				conclude()
+		var pointer_over_hud: bool = _over_hud(view.get_local_mouse_position())
+		arena.camera_enabled = modal.is_empty()
+		arena.sync(battle, selection if modal.is_empty() else "", modal.is_empty() and not pointer_over_hud, save.reduced_motion, save.high_contrast)
 	view.queue_redraw()
 
 func _notification(what: int) -> void:
@@ -64,13 +68,15 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+		var ui_point: Vector2 = view.get_global_transform_with_canvas().affine_inverse() * event.position
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if view.activate(point):
+			if view.activate(ui_point):
 				get_viewport().set_input_as_handled()
-			elif screen == "battle" and modal.is_empty():
-				if battle.click(arena.tile_at(point), point, selection) == Battle.ClickResult.PLANTED:
-					selection = ""
+			elif screen == "battle" and modal.is_empty() and not _over_hud(ui_point):
+				var ground = arena.pick_ground(event.position)
+				if ground != null:
+					if battle.click(arena.tile_at(ground), ground, selection) == Battle.ClickResult.PLANTED:
+						selection = ""
 				get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			selection = ""
@@ -88,10 +94,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_SPACE: change_pace()
 				KEY_F: choose("shovel")
 				KEY_E: choose("boost")
+				KEY_HOME: arena.reset_camera()
 				_:
 					var index: int = event.keycode - KEY_1
 					if index >= 0 and index < deck.size():
 						choose(deck[index])
+
+func _over_hud(point: Vector2) -> bool:
+	return point.y < 106.0 or point.y > 802.0 \
+		or (point.x < 222.0 and point.y < 296.0) \
+		or (point.y < 244.0 and point.x > 224.0)
 
 func go(page: String) -> void:
 	screen = page
@@ -152,7 +164,7 @@ func start_level() -> void:
 	new_achievements = []
 	battle = Battle.new(data, data.levels[level], deck, audio.play, save.difficulty)
 	battle.auto_collect = save.auto_collect
-	arena.setup(data.worlds[battle.level.world].id, battle.grid)
+	arena.setup(data.worlds[battle.level.world].id, battle.grid, battle.routes, battle)
 	selection = ""
 	pace = 1.0
 	modal = ""
@@ -180,7 +192,7 @@ func start_endless() -> void:
 	var seed_value := int(Time.get_unix_time_from_system()) % 100000
 	battle = Battle.new(data, Endless.build(seed_value), loadout, audio.play, save.difficulty)
 	battle.auto_collect = save.auto_collect
-	arena.setup(data.worlds[0].id, battle.grid)
+	arena.setup(data.worlds[0].id, battle.grid, battle.routes, battle)
 	selection = ""
 	pace = 1.0
 	modal = ""
@@ -203,7 +215,7 @@ func start_daily() -> void:
 	var seed_value := int(today_key().replace("-", ""))
 	battle = Battle.new(data, Endless.build_daily(seed_value), loadout, audio.play, save.difficulty)
 	battle.auto_collect = save.auto_collect
-	arena.setup(data.worlds[1].id, battle.grid)
+	arena.setup(data.worlds[1].id, battle.grid, battle.routes, battle)
 	selection = ""
 	pace = 1.0
 	modal = ""
@@ -245,10 +257,9 @@ func conclude() -> void:
 		save_ok = save.record_daily(today_key(), daily_wave)
 	elif battle.result == "win":
 		stars = 1
-		var intact: int = battle.grid.defenses.count(true)
-		if intact >= 3:
+		if battle.core_ratio() >= 0.45:
 			stars += 1
-		if intact == 5:
+		if battle.core_ratio() >= 0.8:
 			stars += 1
 		save_ok = save.record_win(level, stars)
 	else:

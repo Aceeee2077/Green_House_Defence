@@ -207,7 +207,7 @@ func title_page() -> void:
 	small_rule(107, 204, 58, GOLD)
 	label("GREENHOUSE DEFENSE", 182, 211, 22, GOLD, true)
 	label("温室防线", 100, 350, 116, WHITE, true)
-	label("播种守卫，收集光露，迎击铜铁军团。", 111, 414, 25, MINT)
+	label("在立体庭院中自由布防，守住温室核心。", 111, 414, 25, MINT)
 	button(Rect2(110,478,393,65), "继续战役" if not g.save.medals.is_empty() else "开始战役", g.show_map, true)
 	button(Rect2(110,558,190,51), "融合工坊", g.open_reference.bind("fusion"))
 	button(Rect2(313,558,190,51), "战地档案", g.open_reference.bind("book"))
@@ -297,7 +297,7 @@ func loadout() -> void:
 	button(Rect2(1209,776,304,63),"守卫温室",g.start_level,true,g.deck.size()>0)
 
 func book() -> void:
-	var blurb := "根系、资源、推车、融合与挑战模式的规则速查。" if g.encyclopedia_mode=="guide" else "查看植物的种植条件、脉能技和敌军行为。"
+	var blurb := "自由摆位、根系、核心、融合与挑战模式的规则速查。" if g.encyclopedia_mode=="guide" else "查看植物的种植条件、脉能技和敌军行为。"
 	header("温室笔记","战地档案",blurb,"返回地图" if g.reference_return=="map" else "返回首页")
 	button(Rect2(86,240,147,48),"守卫植物",g.set_book.bind("plants"),g.encyclopedia_mode=="plants")
 	button(Rect2(249,240,147,48),"铜铁军团",g.set_book.bind("enemies"),g.encyclopedia_mode=="enemies")
@@ -338,15 +338,18 @@ func guide_page() -> void:
 		{"icon":"sun_dew","title":"光露与脉能","tint":"#ffd280",
 		 "line1":"光露用于种植，随时间与产能植物产生，也可点击拾取。",
 		 "line2":"脉能上限 5 点，用于激发植物专属技能；击杀与根网都会补充。"},
-		{"icon":"tool_cart","title":"推车与印记","tint":"#ffc49c",
-		 "line1":"每条路线有一辆应急推车，可挡下一次突破，只可使用一次。",
-		 "line2":"结算时剩余推车越多，温室印记越高；三枚印记为满星。"},
+		{"icon":"ui_shield","title":"自由摆位与核心","tint":"#ffc49c",
+		 "line1":"在任意可种植地块布塔，攻击按范围自动索敌，不再分车道。",
+		 "line2":"敌人沿五条蜿蜒路线逼近温室核心；核心耐久决定印记，归零即失守。"},
 		{"icon":"ui_seal","title":"融合工坊","tint":"#b5ffcf",
 		 "line1":"两株已解锁母株可以登记为新种子，融合植物组合双方能力。",
 		 "line2":"登记后可在满足解锁条件的关卡备战栏中装备。"},
 		{"icon":"ui_hourglass","title":"挑战模式","tint":"#bfe0ff",
 		 "line1":"无尽试炼 40 波，每日挑战固定 20 波，成绩分别记录。",
-		 "line2":"难度会影响初始光露与敌军速度、伤害；设置中可开关自动收集。"}
+		 "line2":"难度会影响初始光露与敌军速度、伤害；设置中可开关自动收集。"},
+		{"icon":"tool_shovel","title":"镜头与操作","tint":"#d6edb1",
+		 "line1":"中键拖动旋转视角，滚轮缩放，Home 重置镜头。",
+		 "line2":"左键种植与拾取；E 脉能、F 铲子；空格切换 1× / 2× / 3×。"}
 	]
 	for i in range(entries.size()):
 		var entry: Dictionary = entries[i]
@@ -496,7 +499,7 @@ func overlay() -> void:
 				button(Rect2(535,472,530,60),"再挑战一次",g.start_daily,true)
 				button(Rect2(535,552,530,55),"返回首页",g.go.bind("title"))
 			else:
-				label("温室已守住" if won else "防线被突破",535,248,42,WHITE,true)
+				label("温室已守住" if won else "温室核心失守",535,248,42,WHITE,true)
 				if won:
 					label("温室印记",535,331,27,GOLD,true)
 					for star in range(3):

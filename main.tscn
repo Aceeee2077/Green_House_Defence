@@ -2,6 +2,5 @@
 
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1"]
 
-[node name="GreenhouseDefense" type="Node2D"]
-scale = Vector2(1.2, 1.2)
+[node name="GreenhouseDefense" type="Node"]
 script = ExtResource("1")

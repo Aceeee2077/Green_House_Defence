@@ -9,8 +9,9 @@
 | 战场拾取物 | `assets/pickups/`，为本作绘制的暖金光露和青绿脉能豆 SVG |
 | 界面图标 | `assets/ui/`，为本作绘制的印记星、成就纹章、无尽沙漏、每日挑战日历与难度盾牌 |
 | 20 种基础植物、9 种融合植物、17 种敌人 | `assets/plants/` 和 `assets/enemies/`，为本作绘制的 SVG。路径、形状和配色源在 `tools/make_assets.py` |
-| 四套战场地面 | `assets/terrain/tiles/`，为本作生成的瓦片图集，制作源在 `tools/make_terrain.py` |
-| 战场环境与机关 | `assets/terrain/props/`，为本作绘制的门窗、花盆、蘑菇、铜管、树根、冰晶玻璃房、轨道障碍和脉冲机关 SVG |
+| 2.5D 战场 | `scripts/terrain_lab.gd`、`scripts/arena3d.gd`、`assets/terrain/ground3d.gdshader`、`path3d.gdshader`。全部草地、路径缎带、树木、晶簇、齿轮、温室核心、落影、光环与血条由运行时 GDScript / 着色器生成，未使用任何外部 3D 模型或贴图 |
+| 四套旧版 2D 地面（1.x 归档） | `assets/terrain/tiles/`，为本作生成的瓦片图集，制作源在 `tools/make_terrain.py` |
+| 旧版战场布景（1.x 归档） | `assets/terrain/props/`，为本作绘制的门窗、花盆、蘑菇、铜管、树根、冰晶玻璃房、轨道障碍和脉冲机关 SVG |
 | 主菜单、地图概览与战场远景 | `assets/title.png`、`assets/terrain/court.png`、`assets/terrain/wood.png`、`assets/terrain/yard.png`，由 OpenAI 内置 ImageGen 使用此项目的文本提示创建，经挑选后入库。没有提供外部参考图。战场只使用这些场景图的远景部分 |
 | 霜镜长廊远景 | `assets/terrain/rime.png`，由 `tools/make_terrain.py` 的 `panorama()` 以程序化几何与渐变绘制，不使用任何外部图像 |
 | 三首循环配乐及 13 个音效 | `assets/audio/`，本作的旋律和音色由 `tools/make_assets.py` 合成 |

@@ -13,7 +13,7 @@ body:
     attributes:
       label: 版本
       description: 游戏内显示的版本号或提交哈希
-      placeholder: 1.1.1 / cba417d
+      placeholder: 2.0.0 / <commit>
     validations:
       required: true
   - type: dropdown

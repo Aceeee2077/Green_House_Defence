@@ -9,7 +9,8 @@ static func apply(e: Dictionary, status: String, scale: float = 1.0) -> void:
 		"burn": duration = 3.5
 		"poison": duration = 4.1
 		"push":
-			e.x = minf(1430, e.x + 23.0 * scale)
+			e.x = maxf(0.0, e.x - 0.55 * scale)
+			e.revealed = true
 			return
 		_: return
 	if e.d.mode == "boss" and status in ["root", "freeze"]:

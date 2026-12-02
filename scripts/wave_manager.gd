@@ -15,6 +15,17 @@ func _init(entries: Array) -> void:
 	for wave in waves:
 		total += wave.spawns.size()
 
+func preview(limit: int = 4) -> Array:
+	if finished or waves.is_empty():
+		return []
+	var ids: Array = []
+	for order in waves[index].spawns:
+		if ids.size() >= limit:
+			break
+		if not ids.has(order[0]):
+			ids.append(order[0])
+	return ids
+
 func step(b, dt: float) -> void:
 	if finished:
 		return
